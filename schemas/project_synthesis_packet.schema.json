@@ -1,0 +1,176 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/wenxizhe01-ux/Physics-Research-Wiki/schemas/project_synthesis_packet.schema.json",
+  "title": "Project Synthesis Decision Packet v1 (candidate)",
+  "description": "Candidate schema for the S5 Project Synthesis Decision Packet. The packet integrates evidence, results, reviews, and project_state inputs into a candidate decision packet that preserves the user's final decision boundary. The schema is candidate-only and forbids automated project_state mutation, automated closure, and automated final claim generation.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "packet_id",
+    "status",
+    "created_at_utc",
+    "inputs",
+    "current_thesis",
+    "evidence_map",
+    "uncertainty_map",
+    "next_experiments",
+    "decision_tree",
+    "claim_readiness",
+    "project_state_mutation",
+    "closure_action",
+    "final_claim_generation",
+    "user_final_decision",
+    "audit"
+  ],
+  "properties": {
+    "schema_version": { "type": "integer", "const": 1 },
+    "packet_id": { "type": "string", "minLength": 1 },
+    "status": { "type": "string", "enum": ["candidate"] },
+    "created_at_utc": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "description": { "type": "string", "minLength": 1 },
+    "inputs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["input_id", "input_type", "summary"],
+        "properties": {
+          "input_id": { "type": "string", "minLength": 1 },
+          "input_type": {
+            "type": "string",
+            "enum": ["evidence", "result", "review", "project_state"]
+          },
+          "summary": { "type": "string", "minLength": 1 },
+          "source_locator": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "current_thesis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["thesis_id", "statement", "status"],
+      "properties": {
+        "thesis_id": { "type": "string", "minLength": 1 },
+        "statement": { "type": "string", "minLength": 1 },
+        "status": { "type": "string", "enum": ["candidate"] },
+        "scope_notes": { "type": "string", "minLength": 1 }
+      }
+    },
+    "evidence_map": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["evidence_id", "linked_input_id", "supports", "evidence_label"],
+        "properties": {
+          "evidence_id": { "type": "string", "minLength": 1 },
+          "linked_input_id": { "type": "string", "minLength": 1 },
+          "supports": { "type": "string", "minLength": 1 },
+          "evidence_label": {
+            "type": "string",
+            "enum": ["Needs verification", "Open question", "Candidate support"]
+          }
+        }
+      }
+    },
+    "uncertainty_map": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["uncertainty_id", "description", "severity"],
+        "properties": {
+          "uncertainty_id": { "type": "string", "minLength": 1 },
+          "description": { "type": "string", "minLength": 1 },
+          "severity": {
+            "type": "string",
+            "enum": ["low", "medium", "high"]
+          }
+        }
+      }
+    },
+    "next_experiments": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "experiment_id",
+          "summary",
+          "uncertainty_reduced",
+          "status"
+        ],
+        "properties": {
+          "experiment_id": { "type": "string", "minLength": 1 },
+          "summary": { "type": "string", "minLength": 1 },
+          "uncertainty_reduced": { "type": "string", "minLength": 1 },
+          "status": { "type": "string", "enum": ["candidate"] }
+        }
+      }
+    },
+    "decision_tree": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["branch_id", "condition", "candidate_action"],
+        "properties": {
+          "branch_id": { "type": "string", "minLength": 1 },
+          "condition": { "type": "string", "minLength": 1 },
+          "candidate_action": { "type": "string", "minLength": 1 },
+          "requires_user_confirmation": { "type": "boolean", "const": true }
+        }
+      }
+    },
+    "claim_readiness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["readiness_level", "blocking_reasons"],
+      "properties": {
+        "readiness_level": {
+          "type": "string",
+          "enum": ["not_ready", "needs_more_evidence"]
+        },
+        "blocking_reasons": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "project_state_mutation": {
+      "type": "string",
+      "enum": ["not_allowed"]
+    },
+    "closure_action": {
+      "type": "string",
+      "enum": ["not_allowed"]
+    },
+    "final_claim_generation": {
+      "type": "string",
+      "enum": ["not_allowed"]
+    },
+    "user_final_decision": {
+      "type": "string",
+      "enum": ["required"]
+    },
+    "audit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["created_by", "notes"],
+      "properties": {
+        "created_by": { "type": "string", "minLength": 1 },
+        "notes": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

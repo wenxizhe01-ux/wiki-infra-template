@@ -1,0 +1,226 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/wenxizhe01-ux/Physics-Research-Wiki/benchmarks/schema/benchmark_suite.schema.json",
+  "title": "Physics Research Wiki Benchmark Suite v1",
+  "description": "A single benchmark suite manifest. A suite groups Candidates that share enough comparability constraints (task prompt, base commit, rubric, input set, intervention rules) to be discussed together. Suites that do NOT share these constraints must remain separate; cross-suite scores are never directly comparable. The authoritative validator is tools/wiki_benchmark.py.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "suite_id",
+    "title",
+    "status",
+    "benchmark_type",
+    "comparability",
+    "task",
+    "environment",
+    "rubric",
+    "candidates"
+  ],
+  "properties": {
+    "schema_version": { "type": "integer", "const": 1 },
+    "suite_id": { "type": "string", "minLength": 1 },
+    "title": { "type": "string", "minLength": 1 },
+    "status": {
+      "type": "string",
+      "enum": ["planned", "running", "under_review", "completed", "superseded", "archived"]
+    },
+    "benchmark_type": {
+      "type": "string",
+      "description": "Free-form short label (e.g. multi_model_blind_test, executor_comparison, regression). Not used as a routing key."
+    },
+    "comparability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "same_task_prompt",
+        "same_model_family",
+        "same_base_commit",
+        "same_input_set",
+        "same_rubric",
+        "same_intervention_rules",
+        "direct_score_comparison_allowed"
+      ],
+      "properties": {
+        "same_task_prompt": { "type": "boolean" },
+        "same_model_family": { "type": "boolean" },
+        "same_base_commit": { "type": "boolean" },
+        "same_input_set": { "type": "boolean" },
+        "same_rubric": { "type": "boolean" },
+        "same_intervention_rules": { "type": "boolean" },
+        "direct_score_comparison_allowed": { "type": "boolean" }
+      }
+    },
+    "task": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["description"],
+      "properties": {
+        "prompt_file": {
+          "anyOf": [{ "type": "string" }, { "type": "null" }]
+        },
+        "prompt_sha256": {
+          "anyOf": [
+            { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+            { "type": "null" }
+          ]
+        },
+        "description": { "type": "string", "minLength": 1 }
+      }
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repository", "architecture_version"],
+      "properties": {
+        "repository": { "type": "string", "minLength": 1 },
+        "architecture_version": { "type": "string", "minLength": 1 }
+      }
+    },
+    "rubric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "maximum_score"],
+      "properties": {
+        "source": { "type": "string", "minLength": 1 },
+        "maximum_score": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "candidate_count": {
+      "description": "Optional. When present, must equal the length of candidates[].",
+      "type": "integer",
+      "minimum": 0
+    },
+    "candidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "candidate_id",
+          "run_kind",
+          "model",
+          "execution",
+          "git",
+          "github",
+          "evaluation",
+          "verification_status",
+          "merged_to_main"
+        ],
+        "properties": {
+          "candidate_id": { "type": "string", "minLength": 1 },
+          "run_kind": {
+            "type": "string",
+            "enum": ["initial", "reviewed", "repaired", "rerun"]
+          },
+          "model": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["family", "version"],
+            "properties": {
+              "family": { "type": "string", "minLength": 1 },
+              "version": {
+                "anyOf": [{ "type": "string", "minLength": 1 }, { "type": "null" }]
+              }
+            }
+          },
+          "execution": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["environment", "agent_client"],
+            "properties": {
+              "environment": {
+                "anyOf": [{ "type": "string", "minLength": 1 }, { "type": "null" }]
+              },
+              "agent_client": {
+                "anyOf": [{ "type": "string", "minLength": 1 }, { "type": "null" }]
+              },
+              "reviewer": {
+                "anyOf": [{ "type": "string", "minLength": 1 }, { "type": "null" }]
+              }
+            }
+          },
+          "git": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["branch", "head_commit", "base_commit"],
+            "properties": {
+              "branch": {
+                "anyOf": [{ "type": "string", "minLength": 1 }, { "type": "null" }]
+              },
+              "head_commit": {
+                "anyOf": [
+                  { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+                  { "type": "null" }
+                ]
+              },
+              "base_commit": {
+                "anyOf": [
+                  { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+                  { "type": "null" }
+                ]
+              }
+            }
+          },
+          "github": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["pull_request", "ci_status"],
+            "properties": {
+              "pull_request": {
+                "anyOf": [{ "type": "integer", "minimum": 1 }, { "type": "null" }]
+              },
+              "ci_status": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": ["success", "failure", "mixed", "neutral", "pending", "unknown"]
+                  },
+                  { "type": "null" }
+                ]
+              }
+            }
+          },
+          "evaluation": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["status", "score", "maximum_score", "score_source"],
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": ["planned", "running", "under_review", "scored", "withdrawn"]
+              },
+              "score": {
+                "anyOf": [{ "type": "number", "minimum": 0 }, { "type": "null" }]
+              },
+              "maximum_score": {
+                "anyOf": [{ "type": "integer", "minimum": 1 }, { "type": "null" }]
+              },
+              "score_source": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": ["historical_human_review", "ci_automated", "manual_rubric", "none"]
+                  },
+                  { "type": "null" }
+                ]
+              }
+            }
+          },
+          "verification_status": {
+            "type": "string",
+            "enum": ["verified", "partial", "unverified"]
+          },
+          "merged_to_main": { "type": "boolean" },
+          "test_date": {
+            "anyOf": [
+              { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+              { "type": "null" }
+            ]
+          },
+          "notes": { "type": "string" }
+        }
+      }
+    }
+  }
+}

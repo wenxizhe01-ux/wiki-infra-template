@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "packet_id": "SYNTH-SYNTHESIS-PACKET-001",
+  "status": "candidate",
+  "created_at_utc": "2026-06-23T01:34:30Z",
+  "description": "Synthetic candidate project synthesis decision packet. Integrates synthetic evidence, result, review, and project_state inputs into a candidate decision packet. The packet does not mutate project_state, does not close the project, and does not generate a final claim; the user retains the final decision boundary.",
+  "inputs": [
+    {
+      "input_id": "IN-EVID-001",
+      "input_type": "evidence",
+      "summary": "Synthetic evidence card referencing a candidate observable derived from a single source excerpt.",
+      "source_locator": "SYNTH-SOURCE-001:paragraph_1"
+    },
+    {
+      "input_id": "IN-RES-001",
+      "input_type": "result",
+      "summary": "Synthetic candidate result that aggregates two spectroscopy observations under a fixed sample treatment.",
+      "source_locator": "SYNTH-RESULT-001:section_2"
+    },
+    {
+      "input_id": "IN-REV-001",
+      "input_type": "review",
+      "summary": "Synthetic reviewer rubric output flagging a missing control and an overclaim risk in the candidate result.",
+      "source_locator": "SYNTH-REVIEWER-RUBRIC-001:editor_reviewer"
+    },
+    {
+      "input_id": "IN-STATE-001",
+      "input_type": "project_state",
+      "summary": "Read-only snapshot of the project_state showing that no closure has been declared.",
+      "source_locator": "synthetic_project_state:read_only"
+    }
+  ],
+  "current_thesis": {
+    "thesis_id": "THESIS-001",
+    "statement": "A candidate spectroscopy-to-transport correspondence under a single sample treatment may motivate further investigation, but it is not asserted as a project conclusion.",
+    "status": "candidate",
+    "scope_notes": "The thesis is generic and is not a project-specific scientific conclusion."
+  },
+  "evidence_map": [
+    {
+      "evidence_id": "EMAP-001",
+      "linked_input_id": "IN-EVID-001",
+      "supports": "Existence of a candidate observable referenced by the current thesis.",
+      "evidence_label": "Needs verification"
+    },
+    {
+      "evidence_id": "EMAP-002",
+      "linked_input_id": "IN-RES-001",
+      "supports": "Co-occurrence of two candidate observables in the synthetic result.",
+      "evidence_label": "Candidate support"
+    },
+    {
+      "evidence_id": "EMAP-003",
+      "linked_input_id": "IN-REV-001",
+      "supports": "Reviewer-identified gap that the current thesis must address before promotion.",
+      "evidence_label": "Open question"
+    }
+  ],
+  "uncertainty_map": [
+    {
+      "uncertainty_id": "UNC-001",
+      "description": "The candidate observable has only one cited source excerpt, so reproducibility under independent sample treatment is unknown.",
+      "severity": "high"
+    },
+    {
+      "uncertainty_id": "UNC-002",
+      "description": "No baseline transport scan accompanies the candidate result, so the comparison cannot rule out a trivial sample treatment artefact.",
+      "severity": "medium"
+    }
+  ],
+  "next_experiments": [
+    {
+      "experiment_id": "NEXT-001",
+      "summary": "Acquire an independent spectroscopy scan under a second sample treatment to test reproducibility.",
+      "uncertainty_reduced": "UNC-001",
+      "status": "candidate"
+    },
+    {
+      "experiment_id": "NEXT-002",
+      "summary": "Record a baseline transport scan on an untreated sample to provide an explicit control for the candidate result.",
+      "uncertainty_reduced": "UNC-002",
+      "status": "candidate"
+    }
+  ],
+  "decision_tree": [
+    {
+      "branch_id": "BR-001",
+      "condition": "If the independent spectroscopy scan reproduces the candidate observable, queue a candidate revision of the current thesis for user review.",
+      "candidate_action": "Draft a revised candidate thesis and surface it to the user; do not promote.",
+      "requires_user_confirmation": true
+    },
+    {
+      "branch_id": "BR-002",
+      "condition": "If the baseline transport scan reveals a sample treatment artefact, retire the candidate thesis after user confirmation.",
+      "candidate_action": "Prepare a retirement note for user review; do not close the project automatically.",
+      "requires_user_confirmation": true
+    }
+  ],
+  "claim_readiness": {
+    "readiness_level": "not_ready",
+    "blocking_reasons": [
+      "Reviewer rubric still marks the candidate result as not_accepted.",
+      "Uncertainty UNC-001 remains high until an independent spectroscopy scan is recorded.",
+      "No baseline transport control has been collected for UNC-002."
+    ]
+  },
+  "project_state_mutation": "not_allowed",
+  "closure_action": "not_allowed",
+  "final_claim_generation": "not_allowed",
+  "user_final_decision": "required",
+  "audit": {
+    "created_by": "synthetic_fixture_author",
+    "notes": "Generated for the post-freeze science roadmap S5 contract test. The packet is candidate-only and preserves the user final decision boundary."
+  }
+}

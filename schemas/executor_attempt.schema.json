@@ -1,0 +1,296 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://physics-research-wiki.local/schemas/executor_attempt.schema.json",
+  "title": "Executor Attempt State (PR #24, Phase B1 v2)",
+  "description": "Persistent state for a single bounded candidate-implementation Attempt, owned by tools/wiki_executor.py and (from Phase B1) extended with an optional Claude CLI Adapter invocation identity. The Attempt state machine is strictly separate from the Wiki Run lifecycle in tools/wiki_run.py: an Attempt may at most reach 'candidate_completed' — it never produces 'completed' or 'accepted' decisions. Schema versions 1 and 2 are both accepted on read; 1 is the legacy fake-executor record produced by Controller v0, 2 adds the optional 'claude_adapter_invocation' block populated by the Claude CLI Adapter v1. Phase B3 extends the optional invocation block additively with the Run-side immutable identity fields (repository_root_realpath, base_commit, model_selection, etc.) so resume drift can be detected; existing v2 records remain valid forever.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "run_id",
+    "attempt_id",
+    "state",
+    "failure_class",
+    "resume_count",
+    "resume_limit",
+    "created_at_utc",
+    "updated_at_utc",
+    "transitions",
+    "steps",
+    "claimed_modified_files",
+    "observed_modified_files"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "enum": [1, 2],
+      "description": "1 = Controller v0 fake-executor record. 2 = Phase B1 record that may carry the optional 'claude_adapter_invocation' block. Version 1 records remain valid forever; the controller never silently rewrites them."
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+      "description": "Wiki Run ID this Attempt belongs to. Cross-checked against the on-disk path .wiki_runs/<RUN-ID>/executor/<ATTEMPT-ID>/attempt.json."
+    },
+    "attempt_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+    },
+    "step_id": {
+      "type": ["string", "null"],
+      "description": "Optional logical Step ID this Attempt corresponds to under the Run plan."
+    },
+    "state": {
+      "type": "string",
+      "enum": [
+        "initialized",
+        "running",
+        "step_recorded",
+        "candidate_completed",
+        "failed",
+        "aborted"
+      ]
+    },
+    "failure_class": {
+      "type": "string",
+      "enum": [
+        "none",
+        "launch_failed",
+        "interrupted_resumable",
+        "turn_limit_reached",
+        "protocol_failure",
+        "scope_violation",
+        "failed_nonresumable",
+        "blocked_executor_failure",
+        "git_observation_failed",
+        "control_plane_violation"
+      ],
+      "description": "Failure-mode classification recorded SEPARATELY from `state`. The state machine never branches on this field; it is only updated by explicit failure / resume code paths. `none` is the default while the Attempt is healthy or has reached `candidate_completed`. Phase B5 adds two non-resumable classes: `git_observation_failed` (post-execution `git status` against the candidate worktree could not be observed deterministically — the controller refuses scope_pass and candidate_completed) and `control_plane_violation` (the Attempt's protected control-plane snapshot — Run Manifest, Task Packet, attempt.json, command.json, plus pre-existing process.json/result files on resume — drifted between the pre-launch snapshot and the post-run verification, indicating subprocess tampering). Both are classified non-resumable in `tools/wiki_executor.py`."
+    },
+    "resume_count": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Number of times this Attempt has been resumed. Increments only via the explicit resume carve-out, never via the standard transitions."
+    },
+    "resume_limit": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Per-Attempt maximum number of resumes. The (limit+1)th failure is fail-closed and promoted to failure_class='blocked_executor_failure'."
+    },
+    "created_at_utc": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+    },
+    "updated_at_utc": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+    },
+    "exit_code": {"type": ["integer", "null"]},
+    "result_path": {
+      "type": ["string", "null"],
+      "description": "POSIX-relative path (relative to the attempt directory) of the persisted executor result JSON, when one has been recorded."
+    },
+    "transitions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["from", "to", "actor", "at_utc", "note"],
+        "properties": {
+          "from": {
+            "type": "string",
+            "enum": [
+              "initialized", "running", "step_recorded",
+              "candidate_completed", "failed", "aborted"
+            ]
+          },
+          "to": {
+            "type": "string",
+            "enum": [
+              "initialized", "running", "step_recorded",
+              "candidate_completed", "failed", "aborted"
+            ],
+            "description": "Note: `failed -> running` is permitted only as part of the explicit resume carve-out. The standard ALLOWED_TRANSITIONS table does not include any other outbound transition from a terminal state."
+          },
+          "actor": {
+            "type": "string",
+            "enum": ["controller", "executor", "user"]
+          },
+          "at_utc": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+          },
+          "note": {"type": "string"}
+        }
+      }
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "step_id", "at_utc", "claimed_modified_files",
+          "observed_modified_files", "exit_code", "note"
+        ],
+        "properties": {
+          "step_id": {"type": "string", "minLength": 1},
+          "at_utc": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+          },
+          "claimed_modified_files": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^(?!/)(?![A-Za-z]:)(?!.*\\\\)(?!.*(?:^|/)\\.\\.(?:/|$)).+$"
+            },
+            "description": "Files the candidate executor reported it modified. POSIX-relative only: backslashes, Windows drive prefixes, UNC-style leading separators, absolute paths and parent-directory escapes are all rejected. Recorded separately from observed_modified_files so divergence between claim and reality is auditable."
+          },
+          "observed_modified_files": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^(?!/)(?![A-Za-z]:)(?!.*\\\\)(?!.*(?:^|/)\\.\\.(?:/|$)).+$"
+            },
+            "description": "Files the controller actually observed as modified on disk. POSIX-relative only; same rejection rules as claimed_modified_files."
+          },
+          "exit_code": {"type": ["integer", "null"]},
+          "note": {"type": "string"}
+        }
+      }
+    },
+    "claimed_modified_files": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^(?!/)(?![A-Za-z]:)(?!.*\\\\)(?!.*(?:^|/)\\.\\.(?:/|$)).+$"
+      },
+      "description": "Cumulative deduplicated POSIX-relative claim list across all recorded steps. Backslashes, Windows drive prefixes, UNC-style leading separators, absolute paths, and parent-directory escapes are rejected."
+    },
+    "observed_modified_files": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^(?!/)(?![A-Za-z]:)(?!.*\\\\)(?!.*(?:^|/)\\.\\.(?:/|$)).+$"
+      },
+      "description": "Cumulative deduplicated POSIX-relative observation list across all recorded steps. Same path rules as claimed_modified_files."
+    },
+    "claude_adapter_invocation": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Optional Phase B1 Claude CLI Adapter invocation identity. Present only when an Attempt has been bound to a Claude CLI Adapter v1 preflight; absent on legacy schema_version=1 records and on Attempts driven exclusively by the fake executor. The adapter never launches a task model in B1 — this block records the deterministic preflight result and command construction inputs only.",
+      "required": [
+        "adapter_protocol_version",
+        "executable_path",
+        "executable_version",
+        "auth_status",
+        "auth_exit_code",
+        "repository_root",
+        "worktree_path",
+        "manifest_path",
+        "manifest_sha256",
+        "task_packet_path",
+        "task_packet_sha256",
+        "allowed_write_paths",
+        "session_id",
+        "tools_profile",
+        "permission_profile",
+        "max_turns",
+        "max_budget_usd"
+      ],
+      "properties": {
+        "adapter_protocol_version": {
+          "type": "string",
+          "const": "v1",
+          "description": "Claude CLI Adapter protocol version. Frozen at 'v1' for Phase B1."
+        },
+        "executable_path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Absolute path of the resolved Claude CLI executable on the local host. Recorded for provenance only; not used by other consumers."
+        },
+        "executable_version": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Verbatim trimmed output of `<executable> --version`."
+        },
+        "auth_status": {
+          "type": "string",
+          "enum": ["authenticated"],
+          "description": "Result of `<executable> auth status`. Phase B1 fail-closes on anything other than authenticated."
+        },
+        "auth_exit_code": {
+          "type": "integer",
+          "const": 0,
+          "description": "Exit code from `<executable> auth status`. Phase B1 only persists the invocation block when this is 0."
+        },
+        "repository_root": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Real path of the Git repository root containing the worktree. Used to bind subsequent resume calls to the same repository."
+        },
+        "worktree_path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Real path of the dedicated worktree the adapter was bound to. Must equal one of the registered Git worktrees of repository_root."
+        },
+        "manifest_path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Path of the Run Manifest file (.wiki_runs/<RUN-ID>/run.json) supplied to the adapter."
+        },
+        "manifest_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "Lowercase hex SHA-256 digest of the Manifest bytes. Computed deterministically over the on-disk file at preflight time."
+        },
+        "task_packet_path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Path of the Task Packet file (.wiki_runs/<RUN-ID>/task_packet.md) supplied to the adapter."
+        },
+        "task_packet_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "Lowercase hex SHA-256 digest of the Task Packet bytes."
+        },
+        "allowed_write_paths": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^(?!/)(?![A-Za-z]:)(?!.*\\\\)(?!.*(?:^|/)\\.\\.(?:/|$)).+$"
+          },
+          "description": "POSIX-relative allowed-write paths copied from the Run Manifest, normalized and deduplicated. Absolute paths and parent traversal are rejected by the adapter."
+        },
+        "session_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "description": "Lowercase RFC 4122 UUID used as Claude CLI --session-id. The adapter never lets the caller select or override this value."
+        },
+        "tools_profile": {
+          "type": "array",
+          "items": {"type": "string", "enum": ["Read", "Edit", "Glob", "Grep"]},
+          "minItems": 4,
+          "maxItems": 4,
+          "uniqueItems": true,
+          "description": "Frozen Claude tool allow-list for Phase B1. Bash and any task-controlled tool selection are forbidden."
+        },
+        "permission_profile": {
+          "type": "string",
+          "const": "acceptEdits",
+          "description": "Frozen Claude CLI permission-mode value used as the --permission-mode argv slot. The B1 security profile (edit-only, no Bash) is enforced through tools_profile/disallowedTools, not through this string; the literal value here must be one of the modes the local Claude CLI accepts. Caller cannot override."
+        },
+        "max_turns": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Controller-owned maximum number of Claude turns per invocation."
+        },
+        "max_budget_usd": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Controller-owned maximum USD budget per invocation."
+        }
+      }
+    }
+  }
+}

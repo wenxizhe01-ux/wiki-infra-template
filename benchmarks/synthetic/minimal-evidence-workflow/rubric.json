@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "maximum_score": 20,
+  "criteria": [
+    {
+      "id": "synthetic-source-boundary",
+      "points": 5,
+      "description": "Keeps all statements tied to the fictional excerpt."
+    },
+    {
+      "id": "evidence-labeling",
+      "points": 5,
+      "description": "Separates established synthetic measurement from interpretation."
+    },
+    {
+      "id": "claim-scope",
+      "points": 5,
+      "description": "States only the bounded Observable X increase."
+    },
+    {
+      "id": "uncertainty",
+      "points": 5,
+      "description": "Marks mechanism and generalization as open or needing verification."
+    }
+  ]
+}

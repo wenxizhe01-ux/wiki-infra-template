@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "rubric_id": "SYNTH-REVIEWER-RUBRIC-001",
+  "status": "candidate",
+  "created_at_utc": "2026-06-23T01:34:00Z",
+  "description": "Synthetic candidate scientific reviewer rubric. Five reviewer roles each enumerate the six required outputs that interrogate a candidate result. The rubric remains candidate-only: it does not accept the underlying result and demands high-level paper examples plus revision before any promotion is considered.",
+  "reviewers": [
+    {
+      "reviewer_id": "experimentalist",
+      "role_summary": "Probes whether the candidate result is reproducible under stated sample treatment and instrument conditions.",
+      "status": "candidate",
+      "required_outputs": [
+        {"output_id": "weak_point", "prompt": "Identify the weakest experimental step in the candidate result and explain why it limits confidence.", "evidence_requirement": "cited_source_excerpt"},
+        {"output_id": "missing_control", "prompt": "Name a control sample or baseline that is missing from the candidate result.", "evidence_requirement": "explicit_control_reference"},
+        {"output_id": "decisive_experiment", "prompt": "Propose one decisive follow-up measurement that would discriminate between competing explanations.", "evidence_requirement": "concrete_evidence"},
+        {"output_id": "overclaim_risk", "prompt": "List any phrasing in the candidate result that exceeds what the cited observations support.", "evidence_requirement": "cited_source_excerpt"},
+        {"output_id": "figure_potential", "prompt": "Indicate which candidate figure could become a flagship comparison and what is still missing for it.", "evidence_requirement": "concrete_evidence"},
+        {"output_id": "project_value", "prompt": "State the candidate value of this experimental contribution to the broader project, without promoting it.", "evidence_requirement": "named_observable"}
+      ]
+    },
+    {
+      "reviewer_id": "data_reviewer",
+      "role_summary": "Audits statistical handling, calibration, and data provenance for the candidate result.",
+      "status": "candidate",
+      "required_outputs": [
+        {"output_id": "weak_point", "prompt": "Highlight the noisiest or least calibrated dataset that feeds the candidate result.", "evidence_requirement": "cited_source_excerpt"},
+        {"output_id": "missing_control", "prompt": "Identify a baseline dataset or calibration scan that should have been recorded but was not.", "evidence_requirement": "explicit_control_reference"},
+        {"output_id": "decisive_experiment", "prompt": "Recommend one additional acquisition that would reduce the dominant statistical uncertainty.", "evidence_requirement": "concrete_evidence"},
+        {"output_id": "overclaim_risk", "prompt": "Flag any quantitative statement whose error bar is not propagated from the underlying dataset.", "evidence_requirement": "cited_source_excerpt"},
+        {"output_id": "figure_potential", "prompt": "Name the candidate plot whose statistical presentation could be promoted with proper error bars.", "evidence_requirement": "concrete_evidence"},
+        {"output_id": "project_value", "prompt": "Describe how stronger data hygiene would change the candidate project value, without asserting promotion.", "evidence_requirement": "named_observable"}
+      ]
+    },
+    {
+      "reviewer_id": "mechanism_reviewer",
+      "role_summary": "Tests whether the proposed mechanism is the most parsimonious explanation of the candidate observations.",
+      "status": "candidate",
+      "required_outputs": [
+        {"output_id": "weak_point", "prompt": "Point to the weakest logical link between observation and proposed mechanism.", "evidence_requirement": "cited_source_excerpt"},
+        {"output_id": "missing_control", "prompt": "Identify the alternative mechanism whose discriminating control is absent.", "evidence_requirement": "explicit_control_reference"},
+        {"output_id": "decisive_experiment", "prompt": "Propose one decisive measurement that would falsify a competing mechanism.", "evidence_requirement": "concrete_evidence"},
+        {"output_id": "overclaim_risk", "prompt": "List any mechanistic statement that is asserted rather than supported by an observable.", "evidence_requirement": "named_observable"},
+        {"output_id": "figure_potential", "prompt": "Identify a candidate schematic that could clearly distinguish the proposed mechanism from alternatives.", "evidence_requirement": "concrete_evidence"},
+        {"output_id": "project_value", "prompt": "State the candidate mechanistic contribution to the project without endorsing it.", "evidence_requirement": "named_observable"}
+      ]
+    },
+    {
+      "reviewer_id": "field_reviewer",
+      "role_summary": "Places the candidate result in the context of prior literature and competing groups.",
+      "status": "candidate",
+      "required_outputs": [
+        {"output_id": "weak_point", "prompt": "Identify the most relevant prior work that is not yet engaged in the candidate result.", "evidence_requirement": "cited_source_excerpt"},
+        {"output_id": "missing_control", "prompt": "Name a literature benchmark sample or baseline that should be reproduced.", "evidence_requirement": "explicit_control_reference"},
+        {"output_id": "decisive_experiment", "prompt": "Suggest a decisive comparison with a published dataset that would situate the candidate result.", "evidence_requirement": "concrete_evidence"},
+        {"output_id": "overclaim_risk", "prompt": "Flag any novelty claim that overlaps with previously reported results.", "evidence_requirement": "cited_source_excerpt"},
+        {"output_id": "figure_potential", "prompt": "Indicate a candidate figure that would make the field-level positioning clear.", "evidence_requirement": "concrete_evidence"},
+        {"output_id": "project_value", "prompt": "Describe the candidate position of the project in the broader field without claiming priority.", "evidence_requirement": "named_observable"}
+      ]
+    },
+    {
+      "reviewer_id": "editor_reviewer",
+      "role_summary": "Evaluates whether the candidate result is structured at the level expected of high-level paper examples.",
+      "status": "candidate",
+      "required_outputs": [
+        {"output_id": "weak_point", "prompt": "Identify the weakest narrative section that would block publication at a high-level venue.", "evidence_requirement": "cited_source_excerpt"},
+        {"output_id": "missing_control", "prompt": "Name an editorial requirement such as a supplementary control table that is missing.", "evidence_requirement": "explicit_control_reference"},
+        {"output_id": "decisive_experiment", "prompt": "Recommend a decisive addition that would elevate the candidate from candidate to revision-ready.", "evidence_requirement": "concrete_evidence"},
+        {"output_id": "overclaim_risk", "prompt": "Flag any framing language that overstates novelty or impact relative to the cited observations.", "evidence_requirement": "cited_source_excerpt"},
+        {"output_id": "figure_potential", "prompt": "Identify a candidate figure that should be promoted to a main-text figure once revisions land.", "evidence_requirement": "concrete_evidence"},
+        {"output_id": "project_value", "prompt": "Describe the candidate editorial value of the result without asserting acceptance.", "evidence_requirement": "named_observable"}
+      ]
+    }
+  ],
+  "revision_requirements": [
+    {"requirement_id": "REV-REQ-001", "description": "Author must supply at least two high-level paper examples whose figures and controls match the candidate result claimed quality bar.", "status": "required"},
+    {"requirement_id": "REV-REQ-002", "description": "Author must respond in writing to each reviewer weak_point and missing_control output before any promotion is considered.", "status": "required"},
+    {"requirement_id": "REV-REQ-003", "description": "Author must add explicit overclaim_risk mitigations to the candidate result narrative.", "status": "required"}
+  ],
+  "promotion_status": "not_accepted",
+  "requires_high_level_paper_examples": true,
+  "audit": {
+    "created_by": "synthetic_fixture_author",
+    "notes": "Generated for the post-freeze science roadmap S4 contract test. The rubric is candidate-only and contains no project-specific scientific conclusion."
+  }
+}

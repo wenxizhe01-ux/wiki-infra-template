@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://physics-research-wiki.local/schemas/evidence_card.schema.json",
+  "title": "Evidence Card v1",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "schema_version",
+    "card_type",
+    "card_id",
+    "source_id",
+    "source_location",
+    "evidence_label",
+    "extraction_status",
+    "support_basis",
+    "related_project"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "card_type": {
+      "const": "evidence"
+    },
+    "card_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_location": {
+      "type": "string",
+      "minLength": 1
+    },
+    "evidence_label": {
+      "enum": [
+        "Established fact",
+        "Author interpretation",
+        "My interpretation",
+        "Open question",
+        "Needs verification"
+      ]
+    },
+    "extraction_status": {
+      "enum": [
+        "placeholder",
+        "source-extracted",
+        "reviewed",
+        "superseded"
+      ]
+    },
+    "support_basis": {
+      "enum": [
+        "primary-full-text",
+        "primary-partial",
+        "secondary-source",
+        "metadata-only",
+        "experiment-log"
+      ]
+    },
+    "related_project": {
+      "type": "string",
+      "minLength": 1
+    },
+    "verification_date": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "verified_by": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

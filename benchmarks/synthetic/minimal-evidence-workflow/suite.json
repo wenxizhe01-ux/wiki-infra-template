@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "suite_id": "SYNTHETIC-MINIMAL-EVIDENCE-WORKFLOW",
+  "title": "Synthetic minimal evidence workflow",
+  "status": "under_review",
+  "benchmark_type": "synthetic_workflow_demo",
+  "comparability": {
+    "same_task_prompt": true,
+    "same_model_family": false,
+    "same_base_commit": false,
+    "same_input_set": true,
+    "same_rubric": true,
+    "same_intervention_rules": true,
+    "direct_score_comparison_allowed": false
+  },
+  "task": {
+    "description": "Use a synthetic source excerpt to produce one evidence card and one bounded claim card.",
+    "prompt_file": "benchmarks/synthetic/minimal-evidence-workflow/task_prompt.md",
+    "prompt_sha256": null
+  },
+  "environment": {
+    "repository": "wiki-infra-template",
+    "architecture_version": "public-template-v1"
+  },
+  "rubric": {
+    "source": "benchmarks/synthetic/minimal-evidence-workflow/rubric.json",
+    "maximum_score": 20
+  },
+  "candidate_count": 0,
+  "candidates": []
+}

@@ -1,0 +1,126 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/wenxizhe01-ux/Physics-Research-Wiki/schemas/scientific_reviewer_rubric.schema.json",
+  "title": "Scientific Reviewer Rubric v1 (candidate)",
+  "description": "Candidate schema for the S4 Scientific Reviewer Rubric. Captures the multi-reviewer rubric used to interrogate a candidate scientific result. The rubric is candidate-only: it explicitly does not accept the underlying result, requires high-level paper examples before it can be promoted, and forces every reviewer output to cite concrete evidence instead of generic opinion.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "rubric_id",
+    "status",
+    "created_at_utc",
+    "reviewers",
+    "revision_requirements",
+    "promotion_status",
+    "requires_high_level_paper_examples",
+    "audit"
+  ],
+  "properties": {
+    "schema_version": { "type": "integer", "const": 1 },
+    "rubric_id": { "type": "string", "minLength": 1 },
+    "status": { "type": "string", "enum": ["candidate"] },
+    "created_at_utc": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "description": { "type": "string", "minLength": 1 },
+    "reviewers": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "reviewer_id",
+          "role_summary",
+          "status",
+          "required_outputs"
+        ],
+        "properties": {
+          "reviewer_id": {
+            "type": "string",
+            "enum": [
+              "experimentalist",
+              "data_reviewer",
+              "mechanism_reviewer",
+              "field_reviewer",
+              "editor_reviewer"
+            ]
+          },
+          "role_summary": { "type": "string", "minLength": 1 },
+          "status": { "type": "string", "enum": ["candidate"] },
+          "required_outputs": {
+            "type": "array",
+            "minItems": 6,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "output_id",
+                "prompt",
+                "evidence_requirement"
+              ],
+              "properties": {
+                "output_id": {
+                  "type": "string",
+                  "enum": [
+                    "weak_point",
+                    "missing_control",
+                    "decisive_experiment",
+                    "overclaim_risk",
+                    "figure_potential",
+                    "project_value"
+                  ]
+                },
+                "prompt": { "type": "string", "minLength": 1 },
+                "evidence_requirement": {
+                  "type": "string",
+                  "enum": [
+                    "concrete_evidence",
+                    "cited_source_excerpt",
+                    "named_observable",
+                    "explicit_control_reference"
+                  ]
+                },
+                "notes": { "type": "string", "minLength": 1 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "revision_requirements": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["requirement_id", "description", "status"],
+        "properties": {
+          "requirement_id": { "type": "string", "minLength": 1 },
+          "description": { "type": "string", "minLength": 1 },
+          "status": { "type": "string", "enum": ["required"] }
+        }
+      }
+    },
+    "promotion_status": {
+      "type": "string",
+      "enum": ["not_accepted"]
+    },
+    "requires_high_level_paper_examples": {
+      "type": "boolean",
+      "const": true
+    },
+    "audit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["created_by", "notes"],
+      "properties": {
+        "created_by": { "type": "string", "minLength": 1 },
+        "notes": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

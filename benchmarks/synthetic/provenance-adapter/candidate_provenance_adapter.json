@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "adapter_id": "SYNTH-PROV-ADAPTER-001",
+  "status": "candidate",
+  "adapter_profile": "generic_source_to_evidence_candidate",
+  "created_at_utc": "2026-06-23T01:30:00Z",
+  "description": "Synthetic candidate provenance adapter that maps a generic source excerpt about a spectroscopy measurement on a thin film sample into candidate extraction events. All events remain candidate and require human review before any downstream reuse.",
+  "source_identity": {
+    "source_id": "SYNTH-SOURCE-001",
+    "source_type": "synthetic_excerpt",
+    "title": "Synthetic source excerpt on generic spectroscopy of a thin film",
+    "summary": "Two-paragraph synthetic excerpt describing a spectroscopy run with mode_a and mode_b features under varying sample_treatment conditions.",
+    "language": "en",
+    "provided_by": "synthetic_fixture_author"
+  },
+  "locator_map": [
+    {
+      "locator_id": "LOC-001",
+      "locator_type": "paragraph_reference",
+      "reference": "synthetic_excerpt:paragraph_1",
+      "notes": "Synthetic paragraph describing mode_a feature in the spectroscopy trace."
+    },
+    {
+      "locator_id": "LOC-002",
+      "locator_type": "paragraph_reference",
+      "reference": "synthetic_excerpt:paragraph_2",
+      "notes": "Synthetic paragraph describing mode_b feature and a transport context note."
+    },
+    {
+      "locator_id": "LOC-003",
+      "locator_type": "figure_reference",
+      "reference": "synthetic_excerpt:figure_1",
+      "notes": "Synthetic figure caption referencing sample_treatment series."
+    }
+  ],
+  "extraction_events": [
+    {
+      "event_id": "EXT-001",
+      "event_status": "candidate",
+      "extraction_kind": "candidate_observation",
+      "source_locators": ["LOC-001"],
+      "candidate_payload": {
+        "text": "A spectroscopy feature labeled mode_a appears in the synthetic excerpt under the baseline sample_treatment condition.",
+        "confidence_label": "needs_review",
+        "notes": "Wording mirrors the excerpt; no interpretation is asserted."
+      },
+      "needs_human_review": true
+    },
+    {
+      "event_id": "EXT-002",
+      "event_status": "candidate",
+      "extraction_kind": "candidate_observation",
+      "source_locators": ["LOC-002"],
+      "candidate_payload": {
+        "text": "A second spectroscopy feature labeled mode_b is reported alongside a transport context note in the synthetic excerpt.",
+        "confidence_label": "low"
+      },
+      "needs_human_review": true
+    },
+    {
+      "event_id": "EXT-003",
+      "event_status": "candidate",
+      "extraction_kind": "candidate_figure_caption",
+      "source_locators": ["LOC-003", "LOC-002"],
+      "candidate_payload": {
+        "text": "Synthetic figure caption references a sample_treatment series and is recorded verbatim as a candidate caption.",
+        "confidence_label": "medium",
+        "notes": "Caption text only; no project-level conclusion is drawn."
+      }
+    }
+  ],
+  "review_requirements": [
+    {
+      "requirement_id": "REV-001",
+      "description": "A human reviewer must confirm that every candidate extraction event accurately reflects the synthetic source locator before it can be reused outside the adapter.",
+      "status": "required",
+      "owner_role": "human_reviewer"
+    },
+    {
+      "requirement_id": "REV-002",
+      "description": "A scientific reviewer must check that no candidate observation has been silently re-labeled as an accepted observation or generalized beyond the synthetic excerpt.",
+      "status": "required",
+      "owner_role": "scientific_reviewer"
+    },
+    {
+      "requirement_id": "REV-003",
+      "description": "A governance reviewer must verify that the adapter has not introduced project-specific tokens from the public-template private token list into any candidate payload.",
+      "status": "required",
+      "owner_role": "governance_reviewer"
+    }
+  ],
+  "audit": {
+    "created_by": "synthetic_fixture_author",
+    "notes": "Generated for the post-freeze science roadmap S2 contract test. No real source artifact, no project-specific material, and no scientific conclusion is recorded here."
+  }
+}

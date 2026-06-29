@@ -1,0 +1,187 @@
+{
+  "schema_version": 1,
+  "baseline_id": "SQB-CANDIDATE-001",
+  "status": "candidate",
+  "created_at_utc": "2026-06-23T00:00:00Z",
+  "description": "Candidate Scientific Quality Baseline v1 used by tests to validate the S0 contract structure.",
+  "quality_dimensions": [
+    {
+      "dimension_id": "evidence_quality",
+      "label": "Evidence quality",
+      "purpose": "Judge whether a claim is anchored to traceable observations or measurements.",
+      "review_checks": [
+        "Each claim cites a specific observation, dataset, or figure.",
+        "Source locators are concrete and resolvable."
+      ]
+    },
+    {
+      "dimension_id": "data_quality",
+      "label": "Data quality",
+      "purpose": "Judge whether data analysis results are reproducible and bounded.",
+      "review_checks": [
+        "Analysis runs record inputs, parameters, and quality control flags.",
+        "Failure modes such as fit-boundary saturation are reported."
+      ]
+    },
+    {
+      "dimension_id": "mechanism_quality",
+      "label": "Mechanism quality",
+      "purpose": "Judge whether a proposed mechanism distinguishes itself from plausible alternatives.",
+      "review_checks": [
+        "Alternative explanations are listed.",
+        "Each alternative has at least a candidate test or discriminator."
+      ]
+    },
+    {
+      "dimension_id": "writing_quality",
+      "label": "Writing quality",
+      "purpose": "Judge whether language matches the underlying evidence strength.",
+      "review_checks": [
+        "Observation, interpretation, and conclusion are linguistically separated.",
+        "Hedging matches the evidence_strength_expectation of the category."
+      ]
+    },
+    {
+      "dimension_id": "figure_quality",
+      "label": "Figure quality",
+      "purpose": "Judge whether figures stand on their own as evidence artifacts.",
+      "review_checks": [
+        "Figure traces back to a specific analysis run or measurement.",
+        "Axes, units, and uncertainty representations are present."
+      ]
+    }
+  ],
+  "classification_categories": [
+    {
+      "category_id": "observation",
+      "label": "Observation",
+      "definition": "A directly measured or directly visible signal recorded by an instrument or protocol.",
+      "evidence_strength_expectation": "direct"
+    },
+    {
+      "category_id": "analysis",
+      "label": "Analysis result",
+      "definition": "A derived quantity produced by an explicit analysis run from observations.",
+      "evidence_strength_expectation": "derived"
+    },
+    {
+      "category_id": "interpretation",
+      "label": "Interpretation",
+      "definition": "A reasoned explanation of analysis results that may invoke models or comparisons.",
+      "evidence_strength_expectation": "argumentative"
+    },
+    {
+      "category_id": "hypothesis",
+      "label": "Hypothesis",
+      "definition": "A proposal that goes beyond current data and that requires a future test.",
+      "evidence_strength_expectation": "speculative"
+    },
+    {
+      "category_id": "open_question",
+      "label": "Open question",
+      "definition": "A gap or unresolved point that the current material cannot yet settle.",
+      "evidence_strength_expectation": "speculative"
+    },
+    {
+      "category_id": "overclaim",
+      "label": "Overclaim",
+      "definition": "A statement whose certainty or scope exceeds what the underlying evidence supports.",
+      "evidence_strength_expectation": "unsupported"
+    }
+  ],
+  "rule_status_values": [
+    "candidate",
+    "accepted",
+    "deprecated"
+  ],
+  "candidate_rules": [
+    {
+      "rule_id": "SQB-CANDIDATE-001-R1",
+      "dimension_id": "evidence_quality",
+      "applies_to_categories": [
+        "observation",
+        "analysis"
+      ],
+      "statement": "An observation or analysis claim must cite at least one source locator that resolves to a specific dataset, figure, or section in the source material.",
+      "status": "candidate",
+      "source_basis": [
+        "05_Index/Post-Freeze Science Roadmap.md S0 section (data-driven first principle).",
+        "benchmarks/synthetic/minimal-evidence-workflow/rubric.json (existing source-locator habit)."
+      ],
+      "promotion_requirements": [
+        "At least one synthetic and one human-reviewed example pass against this rule before status changes to accepted."
+      ]
+    },
+    {
+      "rule_id": "SQB-CANDIDATE-001-R2",
+      "dimension_id": "mechanism_quality",
+      "applies_to_categories": [
+        "interpretation",
+        "hypothesis"
+      ],
+      "statement": "An interpretation or hypothesis must list at least one alternative explanation before it is considered for promotion.",
+      "status": "candidate",
+      "source_basis": [
+        "schemas/scientific_review.schema.json (alternative_explanations rubric field)."
+      ],
+      "promotion_requirements": [
+        "Reviewed against at least three benchmark items spanning different evidence types before status changes to accepted."
+      ]
+    },
+    {
+      "rule_id": "SQB-CANDIDATE-001-R3",
+      "dimension_id": "writing_quality",
+      "applies_to_categories": [
+        "interpretation",
+        "overclaim"
+      ],
+      "statement": "Language whose certainty exceeds the category evidence_strength_expectation must be flagged as overclaim and rewritten before paper-readiness review.",
+      "status": "candidate",
+      "source_basis": [
+        "schemas/scientific_language.schema.json (writing-safety taxonomy)."
+      ],
+      "promotion_requirements": [
+        "Validated against at least one human reviewer pass that approves the wording mapping."
+      ]
+    },
+    {
+      "rule_id": "SQB-CANDIDATE-001-R4",
+      "dimension_id": "data_quality",
+      "applies_to_categories": [
+        "analysis"
+      ],
+      "statement": "Analysis claims derived from a fit or numerical procedure must record at least one quality control signal (for example residual check, parameter-boundary touch, or robustness comparison).",
+      "status": "candidate",
+      "source_basis": [
+        "05_Index/Post-Freeze Science Roadmap.md S2 section (data analysis provenance and QC)."
+      ],
+      "promotion_requirements": [
+        "Validated end-to-end on a synthetic provenance fixture and reviewed by Codex before status changes to accepted."
+      ]
+    },
+    {
+      "rule_id": "SQB-CANDIDATE-001-R5",
+      "dimension_id": "figure_quality",
+      "applies_to_categories": [
+        "analysis",
+        "interpretation"
+      ],
+      "statement": "A figure used to support a claim must point back to a specific analysis run or measurement; figures without provenance must be labelled as illustrative only.",
+      "status": "candidate",
+      "source_basis": [
+        "05_Index/Post-Freeze Science Roadmap.md S2 section (figure must trace to result)."
+      ],
+      "promotion_requirements": [
+        "Validated on synthetic figure-provenance fixture and reviewer approval."
+      ]
+    }
+  ],
+  "audit": {
+    "source_files_read": [
+      "05_Index/Post-Freeze Science Roadmap.md",
+      "schemas/scientific_review.schema.json",
+      "schemas/scientific_language.schema.json"
+    ],
+    "notes": "All rules start as candidate. No rule is promoted to accepted in this fixture. Source basis points to roadmap principles and existing schemas only; no private project content is included."
+  }
+}

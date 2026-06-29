@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "packet_id": "SYNTH-OBSERVABLE-REVIEW-001",
+  "status": "candidate",
+  "domain_profile": "generic_observable_review",
+  "created_at_utc": "2026-06-23T01:30:00Z",
+  "description": "Synthetic candidate domain observable review packet. Captures generic observable-level review requirements and blocking gates so that no project-specific observation is implicitly promoted while project source material remains out of scope.",
+  "observable_requirements": [
+    {
+      "requirement_id": "OBS-REQ-001",
+      "label": "Source locator coverage",
+      "purpose": "Ensure that every candidate interpretation can be traced back to at least one synthetic source locator before any further review.",
+      "review_checks": [
+        "Each candidate interpretation cites at least one source locator.",
+        "No candidate interpretation introduces content that is absent from the cited locator."
+      ]
+    },
+    {
+      "requirement_id": "OBS-REQ-002",
+      "label": "Generic vocabulary discipline",
+      "purpose": "Keep the review packet in generic spectroscopy, transport, and sample_treatment vocabulary so it can serve as a public template.",
+      "review_checks": [
+        "No project-specific material or technique tokens are present.",
+        "Mode labels remain abstract (mode_a, mode_b) instead of named domain modes."
+      ]
+    },
+    {
+      "requirement_id": "OBS-REQ-003",
+      "label": "Promotion safety",
+      "purpose": "Confirm that no candidate item is treated as an accepted observation while sources remain missing.",
+      "review_checks": [
+        "promotion_status remains not_promoted.",
+        "blocked_by_missing_sources remains true until a human reviewer changes it via an external workflow."
+      ]
+    }
+  ],
+  "blocking_gates": [
+    {
+      "gate_id": "GATE-001",
+      "description": "Project-specific source material is intentionally out of scope for this candidate packet, so promotion is blocked until that material is reviewed under a separate workflow.",
+      "status": "blocked",
+      "reason": "Project source material is excluded from public-template contracts and was not provided to this packet."
+    },
+    {
+      "gate_id": "GATE-002",
+      "description": "Human reviewer must inspect each candidate interpretation against the cited synthetic locator.",
+      "status": "needs_human_review",
+      "reason": "Candidate interpretations exist but have not been confirmed by a human reviewer."
+    },
+    {
+      "gate_id": "GATE-003",
+      "description": "Governance reviewer must verify that no private token from the public-template private token list is present in any candidate field.",
+      "status": "needs_human_review",
+      "reason": "Automated checks alone are not sufficient to confirm public-template safety."
+    }
+  ],
+  "candidate_interpretations": [
+    {
+      "interpretation_id": "INT-001",
+      "summary": "The synthetic excerpt mentions a spectroscopy feature labeled mode_a under the baseline sample_treatment, but its physical meaning is not asserted here.",
+      "evidence_label": "Needs verification",
+      "source_locators": ["SYNTH-SOURCE-001:paragraph_1"],
+      "notes": "Recorded as a candidate interpretation only; promotion to an accepted observation is not allowed in this packet."
+    },
+    {
+      "interpretation_id": "INT-002",
+      "summary": "Whether mode_b co-occurs with the transport context note across sample_treatment conditions remains undetermined from the synthetic excerpt alone.",
+      "evidence_label": "Open question",
+      "source_locators": ["SYNTH-SOURCE-001:paragraph_2"]
+    }
+  ],
+  "project_relevance_candidates": [
+    {
+      "relevance_id": "REL-001",
+      "summary": "The generic observable review pattern may inform a future project-level review workflow, pending human review and source ingestion.",
+      "status": "candidate",
+      "why_candidate": "No project material is in scope for this synthetic packet; relevance can only be assessed once project sources are ingested through a separate, gated workflow."
+    }
+  ],
+  "promotion_status": "not_promoted",
+  "blocked_by_missing_sources": true,
+  "audit": {
+    "created_by": "synthetic_fixture_author",
+    "notes": "Generated for the post-freeze science roadmap S3 contract test. The packet intentionally remains blocked and contains no project-specific scientific conclusion."
+  }
+}

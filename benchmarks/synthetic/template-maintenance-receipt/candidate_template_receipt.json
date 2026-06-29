@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "receipt_id": "template-maintenance-receipt-candidate-0001",
+  "status": "candidate",
+  "created_at_utc": "2026-06-23T01:52:00Z",
+  "description": "Synthetic candidate template maintenance receipt for a generic public template. Records export, sync, and release prerequisites without performing any export, sync, tag, release, or repository creation.",
+  "template_version": "v0.1-candidate",
+  "export_profile": {
+    "requires_clean_history": true,
+    "requires_synthetic_examples": true,
+    "notes": "Export is gated on a clean public history and synthetic-only examples."
+  },
+  "sync_workflow": {
+    "auditable": true,
+    "rollback_supported": true,
+    "direction": "private_to_template_one_way",
+    "notes": "One-way auditable sync only; bidirectional automation is forbidden."
+  },
+  "release_gate": {
+    "requires_independent_tests": true,
+    "requires_sensitive_token_scan": true,
+    "notes": "Release is gated on independent test execution and a sensitive token scan."
+  },
+  "private_history_policy": "do_not_copy",
+  "private_content_policy": "do_not_export",
+  "automatic_bidirectional_sync": "not_allowed",
+  "template_repo_private_repo_access": "not_allowed",
+  "method_asset_promotion": "accepted_or_reviewed_only",
+  "sync_receipts": [
+    {
+      "receipt_entry_id": "sync-receipt-candidate-A",
+      "summary": "Synthetic dry-run receipt that records what would be synced from the private project into the public template, with no actual file transfer.",
+      "status": "candidate"
+    },
+    {
+      "receipt_entry_id": "sync-receipt-candidate-B",
+      "summary": "Synthetic dry-run receipt that records rollback evidence for a hypothetical sync action against the public template.",
+      "status": "candidate"
+    }
+  ],
+  "audit": {
+    "prepared_by": "governance_agent",
+    "reviewer_role": "governance",
+    "notes": "Candidate synthetic receipt; no export, no sync, no tag, no release, no repository creation."
+  }
+}

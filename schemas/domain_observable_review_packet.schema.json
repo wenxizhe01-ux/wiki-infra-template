@@ -1,0 +1,143 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/wenxizhe01-ux/Physics-Research-Wiki/schemas/domain_observable_review_packet.schema.json",
+  "title": "Generic Observable Review Packet v1 (S3-pre candidate)",
+  "description": "Candidate schema for a generic S3-pre observable review packet. Captures domain-neutral observable-level review requirements, blocking gates that prevent automatic promotion, candidate interpretations that remain in a Needs verification or Open question state, and project relevance candidates that are explicitly not promoted. This schema does not implement any real domain robustness review packet. It only enforces that a generic packet which is blocked by missing sources cannot be silently treated as an accepted observation.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "packet_id",
+    "status",
+    "domain_profile",
+    "created_at_utc",
+    "observable_requirements",
+    "blocking_gates",
+    "candidate_interpretations",
+    "project_relevance_candidates",
+    "promotion_status",
+    "blocked_by_missing_sources",
+    "audit"
+  ],
+  "properties": {
+    "schema_version": { "type": "integer", "const": 1 },
+    "packet_id": { "type": "string", "minLength": 1 },
+    "status": { "type": "string", "enum": ["candidate"] },
+    "domain_profile": {
+      "type": "string",
+      "enum": ["generic_observable_review"]
+    },
+    "created_at_utc": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "description": { "type": "string", "minLength": 1 },
+    "observable_requirements": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "requirement_id",
+          "label",
+          "purpose",
+          "review_checks"
+        ],
+        "properties": {
+          "requirement_id": { "type": "string", "minLength": 1 },
+          "label": { "type": "string", "minLength": 1 },
+          "purpose": { "type": "string", "minLength": 1 },
+          "review_checks": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
+    "blocking_gates": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["gate_id", "description", "status"],
+        "properties": {
+          "gate_id": { "type": "string", "minLength": 1 },
+          "description": { "type": "string", "minLength": 1 },
+          "status": {
+            "type": "string",
+            "enum": ["blocked", "needs_human_review"]
+          },
+          "reason": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "candidate_interpretations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "interpretation_id",
+          "summary",
+          "evidence_label",
+          "source_locators"
+        ],
+        "properties": {
+          "interpretation_id": { "type": "string", "minLength": 1 },
+          "summary": { "type": "string", "minLength": 1 },
+          "evidence_label": {
+            "type": "string",
+            "enum": ["Needs verification", "Open question"]
+          },
+          "source_locators": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "notes": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "project_relevance_candidates": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "relevance_id",
+          "summary",
+          "status",
+          "why_candidate"
+        ],
+        "properties": {
+          "relevance_id": { "type": "string", "minLength": 1 },
+          "summary": { "type": "string", "minLength": 1 },
+          "status": { "type": "string", "enum": ["candidate"] },
+          "why_candidate": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "promotion_status": {
+      "type": "string",
+      "enum": ["not_promoted"]
+    },
+    "blocked_by_missing_sources": {
+      "type": "boolean",
+      "const": true
+    },
+    "audit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["created_by", "notes"],
+      "properties": {
+        "created_by": { "type": "string", "minLength": 1 },
+        "notes": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

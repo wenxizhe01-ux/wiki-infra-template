@@ -1,0 +1,212 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/wenxizhe01-ux/Physics-Research-Wiki/schemas/scientific_quality_baseline.schema.json",
+  "title": "Scientific Quality Baseline v1 (candidate)",
+  "description": "Candidate machine-readable contract for the S0 Scientific Quality Baseline. Defines quality dimensions, classification categories, and candidate rules used to judge scientific material before it is promoted to long-term assets.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "baseline_id",
+    "status",
+    "created_at_utc",
+    "quality_dimensions",
+    "classification_categories",
+    "rule_status_values",
+    "candidate_rules",
+    "audit"
+  ],
+  "properties": {
+    "schema_version": { "type": "integer", "const": 1 },
+    "baseline_id": { "type": "string", "minLength": 1 },
+    "status": { "type": "string", "enum": ["candidate"] },
+    "created_at_utc": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "description": { "type": "string", "minLength": 1 },
+    "quality_dimensions": {
+      "type": "array",
+      "minItems": 5,
+      "allOf": [
+        {
+          "contains": {
+            "type": "object",
+            "required": ["dimension_id"],
+            "properties": {
+              "dimension_id": { "const": "evidence_quality" }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": ["dimension_id"],
+            "properties": {
+              "dimension_id": { "const": "data_quality" }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": ["dimension_id"],
+            "properties": {
+              "dimension_id": { "const": "mechanism_quality" }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": ["dimension_id"],
+            "properties": {
+              "dimension_id": { "const": "writing_quality" }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": ["dimension_id"],
+            "properties": {
+              "dimension_id": { "const": "figure_quality" }
+            }
+          }
+        }
+      ],
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["dimension_id", "label", "purpose", "review_checks"],
+        "properties": {
+          "dimension_id": {
+            "type": "string",
+            "enum": [
+              "evidence_quality",
+              "data_quality",
+              "mechanism_quality",
+              "writing_quality",
+              "figure_quality"
+            ]
+          },
+          "label": { "type": "string", "minLength": 1 },
+          "purpose": { "type": "string", "minLength": 1 },
+          "review_checks": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
+    "classification_categories": {
+      "type": "array",
+      "minItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["category_id", "label", "definition", "evidence_strength_expectation"],
+        "properties": {
+          "category_id": {
+            "type": "string",
+            "enum": [
+              "observation",
+              "analysis",
+              "interpretation",
+              "hypothesis",
+              "open_question",
+              "overclaim"
+            ]
+          },
+          "label": { "type": "string", "minLength": 1 },
+          "definition": { "type": "string", "minLength": 1 },
+          "evidence_strength_expectation": {
+            "type": "string",
+            "enum": ["direct", "derived", "argumentative", "speculative", "unsupported"]
+          }
+        }
+      }
+    },
+    "rule_status_values": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "string",
+        "enum": ["candidate", "accepted", "deprecated"]
+      }
+    },
+    "candidate_rules": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "rule_id",
+          "dimension_id",
+          "applies_to_categories",
+          "statement",
+          "status",
+          "source_basis",
+          "promotion_requirements"
+        ],
+        "properties": {
+          "rule_id": { "type": "string", "minLength": 1 },
+          "dimension_id": {
+            "type": "string",
+            "enum": [
+              "evidence_quality",
+              "data_quality",
+              "mechanism_quality",
+              "writing_quality",
+              "figure_quality"
+            ]
+          },
+          "applies_to_categories": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "enum": [
+                "observation",
+                "analysis",
+                "interpretation",
+                "hypothesis",
+                "open_question",
+                "overclaim"
+              ]
+            }
+          },
+          "statement": { "type": "string", "minLength": 1 },
+          "status": {
+            "type": "string",
+            "enum": ["candidate"]
+          },
+          "source_basis": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "promotion_requirements": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
+    "audit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_files_read", "notes"],
+      "properties": {
+        "source_files_read": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "notes": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

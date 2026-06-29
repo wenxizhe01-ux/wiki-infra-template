@@ -1,0 +1,251 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://physics-research-wiki.local/schemas/executor_result.schema.json",
+  "title": "Executor Result (PR #24, Phase B2 v3)",
+  "description": "Per-step result JSON written by tools/wiki_executor.py next to the attempt state file. The result object captures both what the candidate executor claimed and what the controller observed; the two arrays must remain separate so divergence is auditable. Schema versions 1, 2, and 3 are accepted on read; 1 is the legacy fake-executor result, 2 is the Phase B1 record that may carry the optional 'claude_adapter_invocation_ref' link to an Attempt invocation identity, 3 is the Phase B2 record that may additionally carry the candidate's structured final output ('claude_structured_output') and the controller-observed process artefacts ('claude_process_observation'). Versions 1 and 2 records remain valid forever; the controller never silently rewrites them.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "step_id",
+    "exit_code",
+    "claimed_modified_files",
+    "observed_modified_files",
+    "recorded_at_utc"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "enum": [1, 2, 3],
+      "description": "1 = Controller v0 fake-executor result. 2 = Phase B1 result that may link to an adapter invocation. 3 = Phase B2 result that may additionally carry the candidate's structured final output and the controller-observed Claude process artefacts. Versions 1 and 2 records remain valid forever; the controller never silently rewrites them."
+    },
+    "step_id": {"type": "string", "minLength": 1},
+    "exit_code": {
+      "type": "integer",
+      "description": "Process exit code. Per the controller contract, exit 0 may at most drive the Attempt to 'candidate_completed' — it never reaches 'completed' or 'accepted'."
+    },
+    "claimed_modified_files": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^(?!/)(?![A-Za-z]:)(?!.*\\\\)(?!.*(?:^|/)\\.\\.(?:/|$)).+$"
+      },
+      "description": "POSIX-relative paths the candidate executor reported it modified. Backslashes, Windows drive prefixes, UNC-style leading separators, absolute paths and parent-directory escapes are all rejected by the controller; only forward-slash-separated relative paths are accepted."
+    },
+    "observed_modified_files": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^(?!/)(?![A-Za-z]:)(?!.*\\\\)(?!.*(?:^|/)\\.\\.(?:/|$)).+$"
+      },
+      "description": "POSIX-relative paths the controller observed as modified on disk. Stored separately from claimed_modified_files; same path rules as above."
+    },
+    "recorded_at_utc": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+    },
+    "claude_adapter_invocation_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Optional Phase B1 link from this per-step result back to the Attempt-level adapter invocation identity. Present only on schema_version=2 or 3 results emitted under the Claude CLI Adapter; absent for fake-executor results.",
+      "required": ["session_id", "manifest_sha256", "task_packet_sha256"],
+      "properties": {
+        "session_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "manifest_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "task_packet_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "claude_structured_output": {
+      "type": "object",
+      "description": "Optional Phase B2 candidate-supplied structured final output. Present only on schema_version=3 results emitted under the Claude CLI Adapter when the candidate produced a final stream-json 'result' event whose JSON body validates against this block. Required keys mirror §12 of the Phase B Goal Execution Index.",
+      "additionalProperties": true,
+      "required": [
+        "run_id",
+        "attempt_id",
+        "executor",
+        "status",
+        "completed_items",
+        "pending_items",
+        "claimed_modified_files",
+        "validations_attempted",
+        "unresolved_issues",
+        "continuation_hint"
+      ],
+      "properties": {
+        "run_id": {"type": "string", "minLength": 1},
+        "attempt_id": {"type": "string", "minLength": 1},
+        "executor": {"type": "string", "const": "claude_cli"},
+        "status": {
+          "type": "string",
+          "description": "Candidate-supplied summary status. Controller treats this as advisory only — the authoritative attempt state is owned by the controller."
+        },
+        "completed_items": {"type": "array", "items": {"type": "string"}},
+        "pending_items": {"type": "array", "items": {"type": "string"}},
+        "claimed_modified_files": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^(?!/)(?![A-Za-z]:)(?!.*\\\\)(?!.*(?:^|/)\\.\\.(?:/|$)).+$"
+          }
+        },
+        "validations_attempted": {"type": "array", "items": {"type": "string"}},
+        "unresolved_issues": {"type": "array", "items": {"type": "string"}},
+        "continuation_hint": {"type": "string"}
+      }
+    },
+    "claude_process_observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Optional Phase B2 controller-observed Claude process artefacts. Recorded SEPARATELY from claude_structured_output so candidate claim and controller observation never silently reconcile. Field semantics mirror process.json under the Attempt directory.",
+      "required": [
+        "exit_code",
+        "event_count",
+        "result_event_count",
+        "termination_reason",
+        "stderr_bytes"
+      ],
+      "properties": {
+        "exit_code": {"type": "integer"},
+        "event_count": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Total number of newline-delimited stdout records seen. Includes parse-failed lines so the count never silently undercounts output."
+        },
+        "result_event_count": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Number of stream-json 'result' events observed; >1 indicates duplicate final result and is recorded but not silently reconciled."
+        },
+        "malformed_event_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "last_event_at_utc": {
+          "type": ["string", "null"],
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+        },
+        "termination_reason": {
+          "type": "string",
+          "enum": [
+            "exited",
+            "launch_failed",
+            "missing_result",
+            "malformed_result",
+            "schema_invalid_result",
+            "duplicate_result",
+            "non_zero_exit",
+            "interrupted"
+          ]
+        },
+        "stderr_bytes": {"type": "integer", "minimum": 0},
+        "session_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        }
+      }
+    },
+    "claude_git_observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Optional Phase B3 Controller-observed Git state, computed authoritatively from `git status --porcelain=v1 -z --untracked-files=all` after the Claude subprocess exits. Tracked, staged, deleted, renamed, copied, type-changed, and untracked entries are all included so a candidate cannot evade the scope check by `git mv`'ing a forbidden file out of the allowed set. Recorded alongside (never instead of) claude_structured_output so claim/observation divergence remains auditable. Phase B5 adds the optional `observation_complete` boolean: when the post-execution Git query fails (binary missing, non-zero exit, unparseable output) the controller sets `observation_complete=false` and prevents `scope_status` from reading `pass` — `entries` and `paths` MUST NOT be interpreted as a zero-violation conclusion.",
+      "required": ["entries", "paths"],
+      "properties": {
+        "repository_root": {"type": ["string", "null"]},
+        "command": {"type": "string"},
+        "entries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": true,
+            "required": ["path", "status"],
+            "properties": {
+              "path": {"type": "string", "minLength": 1},
+              "old_path": {"type": "string"},
+              "status": {
+                "type": "string",
+                "enum": [
+                  "modified",
+                  "added",
+                  "deleted",
+                  "renamed",
+                  "copied",
+                  "type_changed",
+                  "untracked",
+                  "unmerged",
+                  "unknown"
+                ]
+              },
+              "xy": {"type": "string"}
+            }
+          }
+        },
+        "paths": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1}
+        },
+        "error": {"type": ["string", "null"]},
+        "observation_complete": {
+          "type": "boolean",
+          "description": "Phase B5: true iff the controller observed a successful, parseable `git status --porcelain=v1 -z` against the candidate worktree. When false, downstream readers MUST treat `entries`/`paths` as untrusted and refuse any scope_pass conclusion."
+        },
+        "observation_target": {
+          "type": ["string", "null"],
+          "description": "Phase B5: the realpath of the candidate worktree the observation targeted. Recorded so reviewers can confirm the observation ran against the worktree the Attempt was bound to, not the main repository."
+        }
+      }
+    },
+    "claude_scope_check": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Optional Phase B3 scope-check evaluation: each observed Git path is compared against the Run Manifest's allowed and forbidden write paths. A non-empty `violations` list maps the Attempt to failure_class='scope_violation' and prevents candidate_completed regardless of process exit code. Forbidden takes precedence over allowed. Phase B5 adds the optional `scope_status` enum (`pass | violation | indeterminate`): `indeterminate` is the only legal value when the upstream Git observation failed (failure_class=`git_observation_failed`); `pass` is reachable only when the observation completed AND `violations` is empty.",
+      "required": ["allowed_write_paths", "observed_paths", "violations"],
+      "properties": {
+        "allowed_write_paths": {
+          "type": "array",
+          "items": {"type": "string"}
+        },
+        "forbidden_write_paths": {
+          "type": "array",
+          "items": {"type": "string"}
+        },
+        "observed_paths": {
+          "type": "array",
+          "items": {"type": "string"}
+        },
+        "violations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["path", "reason"],
+            "properties": {
+              "path": {"type": "string", "minLength": 1},
+              "reason": {
+                "type": "string",
+                "enum": ["forbidden_path", "out_of_scope"]
+              }
+            }
+          }
+        },
+        "violation_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "scope_status": {
+          "type": "string",
+          "enum": ["pass", "violation", "indeterminate"],
+          "description": "Phase B5: explicit scope conclusion. `pass` only when the Git observation completed and `violations` is empty; `violation` when `violations` is non-empty; `indeterminate` when the upstream observation failed (failure_class=`git_observation_failed`) or the controller could not run the comparison."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,127 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/wenxizhe01-ux/Physics-Research-Wiki/schemas/transport_pilot_review_packet.schema.json",
+  "title": "Transport Pilot Guardrail Packet v1 (candidate)",
+  "description": "Candidate schema for an S6 low-temperature transport pilot guardrail packet. Captures a single-domain transport pilot review under the generic Physics-Research-Wiki template and blocks future S7 multi-domain generalization until two independent domain pilots are stable and reviewed. This schema and its fixtures are candidate-only and do not accept any scientific conclusion or start multi-domain generalization.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "packet_id",
+    "status",
+    "created_at_utc",
+    "domain_profile",
+    "depends_on",
+    "analysis_review_checks",
+    "alternative_mechanism_table",
+    "generalization_status",
+    "core_object_mutation",
+    "requires_second_domain_review",
+    "domain_plugin_candidates",
+    "audit"
+  ],
+  "properties": {
+    "schema_version": { "type": "integer", "const": 1 },
+    "packet_id": { "type": "string", "minLength": 1 },
+    "status": { "type": "string", "enum": ["candidate"] },
+    "created_at_utc": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "description": { "type": "string", "minLength": 1 },
+    "domain_profile": {
+      "type": "string",
+      "enum": ["generic_low_temperature_transport_pilot"]
+    },
+    "depends_on": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "quality_baseline_status",
+        "provenance_core_status"
+      ],
+      "properties": {
+        "quality_baseline_status": { "type": "string", "enum": ["candidate_runnable"] },
+        "provenance_core_status": { "type": "string", "enum": ["candidate_runnable"] },
+        "scientific_reviewer_rubric_status": { "type": "string", "enum": ["candidate", "candidate_runnable"] },
+        "project_synthesis_status": { "type": "string", "enum": ["candidate", "candidate_runnable"] }
+      }
+    },
+    "analysis_review_checks": {
+      "type": "array",
+      "minItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["check_id", "description", "status", "evidence_ref"],
+        "properties": {
+          "check_id": {
+            "type": "string",
+            "enum": [
+              "contact_resistance",
+              "symmetrization",
+              "multi_carrier_fit",
+              "carrier_density",
+              "phase_boundary"
+            ]
+          },
+          "description": { "type": "string", "minLength": 1 },
+          "status": { "type": "string", "enum": ["candidate", "needs_human_review"] },
+          "evidence_ref": { "type": "string", "minLength": 1 },
+          "notes": { "type": "string" }
+        }
+      }
+    },
+    "alternative_mechanism_table": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["mechanism_class", "hypothesis_id", "discriminator", "status"],
+        "properties": {
+          "mechanism_class": {
+            "type": "string",
+            "enum": ["intrinsic", "extrinsic", "instrumental"]
+          },
+          "hypothesis_id": { "type": "string", "minLength": 1 },
+          "discriminator": { "type": "string", "minLength": 1 },
+          "status": { "type": "string", "enum": ["candidate", "needs_human_review"] },
+          "notes": { "type": "string" }
+        }
+      }
+    },
+    "generalization_status": {
+      "type": "string",
+      "enum": ["blocked"]
+    },
+    "core_object_mutation": {
+      "type": "string",
+      "enum": ["not_allowed"]
+    },
+    "requires_second_domain_review": { "type": "boolean", "const": true },
+    "domain_plugin_candidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["plugin_id", "status"],
+        "properties": {
+          "plugin_id": { "type": "string", "minLength": 1 },
+          "description": { "type": "string" },
+          "status": { "type": "string", "enum": ["candidate", "needs_human_review"] }
+        }
+      }
+    },
+    "audit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["prepared_by", "reviewer_role"],
+      "properties": {
+        "prepared_by": { "type": "string", "minLength": 1 },
+        "reviewer_role": { "type": "string", "minLength": 1 },
+        "notes": { "type": "string" }
+      }
+    }
+  }
+}

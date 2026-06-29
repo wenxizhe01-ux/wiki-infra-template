@@ -1,0 +1,159 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/wenxizhe01-ux/Physics-Research-Wiki/schemas/provenance_adapter.schema.json",
+  "title": "Provenance Adapter v1 (candidate)",
+  "description": "Candidate schema for the S2 Provenance Adapter. Records how a generic source artifact is mapped into candidate evidence material with traceable extraction events. Extraction events remain candidate-only and must reference at least one source locator. No event in this schema is allowed to be promoted to a reusable asset without an external review step.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "adapter_id",
+    "status",
+    "adapter_profile",
+    "created_at_utc",
+    "source_identity",
+    "locator_map",
+    "extraction_events",
+    "review_requirements",
+    "audit"
+  ],
+  "properties": {
+    "schema_version": { "type": "integer", "const": 1 },
+    "adapter_id": { "type": "string", "minLength": 1 },
+    "status": { "type": "string", "enum": ["candidate"] },
+    "adapter_profile": {
+      "type": "string",
+      "enum": ["generic_source_to_evidence_candidate"]
+    },
+    "created_at_utc": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "description": { "type": "string", "minLength": 1 },
+    "source_identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_id", "source_type", "title", "summary"],
+      "properties": {
+        "source_id": { "type": "string", "minLength": 1 },
+        "source_type": {
+          "type": "string",
+          "enum": [
+            "synthetic_excerpt",
+            "user_provided_text",
+            "user_provided_figure",
+            "user_provided_dataset"
+          ]
+        },
+        "title": { "type": "string", "minLength": 1 },
+        "summary": { "type": "string", "minLength": 1 },
+        "language": { "type": "string", "minLength": 1 },
+        "provided_by": { "type": "string", "minLength": 1 }
+      }
+    },
+    "locator_map": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["locator_id", "locator_type", "reference"],
+        "properties": {
+          "locator_id": { "type": "string", "minLength": 1 },
+          "locator_type": {
+            "type": "string",
+            "enum": [
+              "section_reference",
+              "paragraph_reference",
+              "figure_reference",
+              "table_reference",
+              "equation_reference",
+              "dataset_pointer"
+            ]
+          },
+          "reference": { "type": "string", "minLength": 1 },
+          "notes": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "extraction_events": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "event_id",
+          "event_status",
+          "extraction_kind",
+          "source_locators",
+          "candidate_payload"
+        ],
+        "properties": {
+          "event_id": { "type": "string", "minLength": 1 },
+          "event_status": {
+            "type": "string",
+            "enum": ["candidate"]
+          },
+          "extraction_kind": {
+            "type": "string",
+            "enum": [
+              "candidate_observation",
+              "candidate_method_note",
+              "candidate_limitation",
+              "candidate_quantity",
+              "candidate_figure_caption",
+              "candidate_quote"
+            ]
+          },
+          "source_locators": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "candidate_payload": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["text", "confidence_label"],
+            "properties": {
+              "text": { "type": "string", "minLength": 1 },
+              "confidence_label": {
+                "type": "string",
+                "enum": ["low", "medium", "needs_review"]
+              },
+              "notes": { "type": "string", "minLength": 1 }
+            }
+          },
+          "needs_human_review": { "type": "boolean" }
+        }
+      }
+    },
+    "review_requirements": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["requirement_id", "description", "status"],
+        "properties": {
+          "requirement_id": { "type": "string", "minLength": 1 },
+          "description": { "type": "string", "minLength": 1 },
+          "status": { "type": "string", "enum": ["required"] },
+          "owner_role": {
+            "type": "string",
+            "enum": ["human_reviewer", "scientific_reviewer", "governance_reviewer"]
+          }
+        }
+      }
+    },
+    "audit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["created_by", "notes"],
+      "properties": {
+        "created_by": { "type": "string", "minLength": 1 },
+        "notes": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

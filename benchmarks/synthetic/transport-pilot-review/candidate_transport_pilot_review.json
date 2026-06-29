@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "packet_id": "transport-pilot-review-candidate-0001",
+  "status": "candidate",
+  "created_at_utc": "2026-06-23T01:50:00Z",
+  "description": "Synthetic candidate transport pilot review packet for a generic low_temperature_transport project. Encodes mechanical review checks under the public template and explicitly blocks generalization to additional scientific domains until a second independent domain pilot is reviewed.",
+  "domain_profile": "generic_low_temperature_transport_pilot",
+  "depends_on": {
+    "quality_baseline_status": "candidate_runnable",
+    "provenance_core_status": "candidate_runnable",
+    "scientific_reviewer_rubric_status": "candidate",
+    "project_synthesis_status": "candidate"
+  },
+  "analysis_review_checks": [
+    {
+      "check_id": "contact_resistance",
+      "description": "Synthetic check that contact-resistance corrections are reported as a mode-free observable derivation rather than asserted as a result.",
+      "status": "needs_human_review",
+      "evidence_ref": "synthetic://evidence/contact_resistance/candidate-0001",
+      "notes": "Generic template wiring only."
+    },
+    {
+      "check_id": "symmetrization",
+      "description": "Synthetic check that field-symmetrization and antisymmetrization steps are recorded with explicit raw-and-derived linkage.",
+      "status": "candidate",
+      "evidence_ref": "synthetic://evidence/symmetrization/candidate-0001"
+    },
+    {
+      "check_id": "multi_carrier_fit",
+      "description": "Synthetic check that multi-carrier fit alternatives are enumerated as candidate hypotheses, not conclusions.",
+      "status": "needs_human_review",
+      "evidence_ref": "synthetic://evidence/multi_carrier_fit/candidate-0001"
+    },
+    {
+      "check_id": "carrier_density",
+      "description": "Synthetic check that carrier_density estimates are bracketed by their assumed model and reported as candidate values only.",
+      "status": "candidate",
+      "evidence_ref": "synthetic://evidence/carrier_density/candidate-0001"
+    },
+    {
+      "check_id": "phase_boundary",
+      "description": "Synthetic check that any phase_boundary claim in the pilot remains candidate and routes to human reviewers before promotion.",
+      "status": "needs_human_review",
+      "evidence_ref": "synthetic://evidence/phase_boundary/candidate-0001"
+    }
+  ],
+  "alternative_mechanism_table": [
+    {
+      "mechanism_class": "intrinsic",
+      "hypothesis_id": "intrinsic-candidate-A",
+      "discriminator": "Synthetic discriminator describing how an intrinsic mode-free observable signature would be distinguished from alternatives.",
+      "status": "candidate"
+    },
+    {
+      "mechanism_class": "extrinsic",
+      "hypothesis_id": "extrinsic-candidate-B",
+      "discriminator": "Synthetic discriminator describing how disorder or contact-driven extrinsic contributions would be tested.",
+      "status": "needs_human_review"
+    },
+    {
+      "mechanism_class": "instrumental",
+      "hypothesis_id": "instrumental-candidate-C",
+      "discriminator": "Synthetic discriminator describing how instrumental artefacts would be ruled out before any acceptance.",
+      "status": "needs_human_review"
+    }
+  ],
+  "generalization_status": "blocked",
+  "core_object_mutation": "not_allowed",
+  "requires_second_domain_review": true,
+  "domain_plugin_candidates": [
+    {
+      "plugin_id": "generic_low_temperature_transport_pilot",
+      "description": "Single candidate domain plugin under review; not promoted to a core template change.",
+      "status": "candidate"
+    },
+    {
+      "plugin_id": "second_domain_placeholder",
+      "description": "Placeholder slot for an independent second scientific domain; must be filled and human-reviewed before any generalization is considered.",
+      "status": "needs_human_review"
+    }
+  ],
+  "audit": {
+    "prepared_by": "governance_agent",
+    "reviewer_role": "governance",
+    "notes": "Candidate synthetic packet; no scientific acceptance, no core template mutation."
+  }
+}

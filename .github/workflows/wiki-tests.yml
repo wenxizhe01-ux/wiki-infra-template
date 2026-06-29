@@ -1,0 +1,193 @@
+name: Wiki tests
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Unit tests and default guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+        with:
+          fetch-tags: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Show environment
+        run: |
+          python --version
+          git --version
+
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Audit public template profile
+        run: |
+          if [ -f 05_Index/public_template_profile.json ]; then
+            python tools/wiki_public_profile.py audit --root . --format json
+          else
+            echo "No public template profile found; skipping private export audit."
+          fi
+
+      - name: Run default Wiki Guard
+        shell: bash
+        run: |
+          if [ -f tools/wiki_guard.py ]; then
+            python tools/wiki_guard.py
+          else
+            echo "tools/wiki_guard.py not present; skipping default Wiki Guard (template export)."
+          fi
+
+  harness-audit:
+    name: Harness audit
+    needs: test
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+        with:
+          fetch-tags: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Run harness profile Wiki Guard (non-blocking)
+        shell: bash
+        run: |
+          set +e
+          if [ -f tools/wiki_guard.py ]; then
+            python tools/wiki_guard.py --profile harness --format json > harness-report.json
+            guard_exit=$?
+          else
+            echo "tools/wiki_guard.py not present; emitting empty harness report (template export)."
+            printf '%s\n' '{"errors": [], "warnings": [], "baseline_diagnostics": []}' > harness-report.json
+            guard_exit=0
+          fi
+          set -e
+          printf '%s\n' "$guard_exit" > harness-exit-code.txt
+          echo "Harness guard exit code: $guard_exit"
+          exit 0
+
+      - name: Summarize harness audit
+        if: always()
+        shell: bash
+        run: |
+          set -e
+          python - <<'PY'
+          import json
+          import os
+          import pathlib
+
+          summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+          report_path = pathlib.Path("harness-report.json")
+          exit_code_path = pathlib.Path("harness-exit-code.txt")
+
+          def write_summary(text: str) -> None:
+              if not summary_path:
+                  return
+              with open(summary_path, "a", encoding="utf-8") as fh:
+                  fh.write(text)
+                  if not text.endswith("\n"):
+                      fh.write("\n")
+
+          # Read the real exit code (defaults to unknown if missing).
+          exit_code_text = "unknown"
+          if exit_code_path.exists():
+              raw = exit_code_path.read_text(encoding="utf-8").strip()
+              if raw:
+                  exit_code_text = raw
+
+          # Try to parse the JSON report defensively.
+          report = None
+          parse_problem = None
+          if not report_path.exists():
+              parse_problem = "harness-report.json was not produced."
+          else:
+              raw_text = report_path.read_text(encoding="utf-8", errors="replace").strip()
+              if not raw_text:
+                  parse_problem = "harness-report.json is empty."
+              else:
+                  try:
+                      report = json.loads(raw_text)
+                  except json.JSONDecodeError as exc:
+                      parse_problem = f"harness-report.json is not valid JSON: {exc.msg} (line {exc.lineno})."
+
+          if parse_problem is not None or not isinstance(report, dict):
+              # Invalid or empty report: do not raise, just record the situation.
+              print(f"::warning::Harness report invalid: {parse_problem or 'unexpected report shape'}")
+              write_summary("## Harness audit")
+              write_summary("")
+              write_summary("报告无效 / report invalid")
+              write_summary("")
+              write_summary(f"- Reason: {parse_problem or 'unexpected report shape'}")
+              write_summary(f"- Real exit code: `{exit_code_text}`")
+              write_summary("")
+              write_summary("Original `harness-report.json` is preserved as an artifact for inspection.")
+              raise SystemExit(0)
+
+          errors = report.get("errors") if isinstance(report.get("errors"), list) else []
+          warnings = report.get("warnings") if isinstance(report.get("warnings"), list) else []
+          baseline = report.get("baseline_diagnostics") if isinstance(report.get("baseline_diagnostics"), list) else []
+
+          n_errors = len(errors)
+          n_warnings = len(warnings)
+          n_baseline = len(baseline)
+
+          # Treat any non-"0" exit code as a finding for messaging purposes.
+          findings_detected = exit_code_text != "0"
+
+          if findings_detected:
+              print(f"::warning::Harness findings detected (exit={exit_code_text}, errors={n_errors}, warnings={n_warnings}, baseline={n_baseline})")
+              write_summary("## Harness audit")
+              write_summary("")
+              write_summary("**Harness findings detected**")
+              write_summary("")
+              write_summary(f"- Errors: {n_errors}")
+              write_summary(f"- Warnings: {n_warnings}")
+              write_summary(f"- Baseline diagnostics: {n_baseline}")
+              write_summary(f"- Real exit code: `{exit_code_text}`")
+              write_summary("")
+              write_summary("This job is non-blocking. See the uploaded `harness-report.json` artifact for details.")
+          else:
+              write_summary("## Harness audit")
+              write_summary("")
+              write_summary("Harness audit passed")
+              write_summary("")
+              write_summary(f"- Errors: {n_errors}")
+              write_summary(f"- Warnings: {n_warnings}")
+              write_summary(f"- Baseline diagnostics: {n_baseline}")
+              write_summary(f"- Real exit code: `{exit_code_text}`")
+          PY
+
+      - name: Upload harness audit artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: harness-audit-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            harness-report.json
+            harness-exit-code.txt
+          if-no-files-found: warn

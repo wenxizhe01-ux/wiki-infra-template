@@ -1,0 +1,483 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/wenxizhe01-ux/Physics-Research-Wiki/schemas/literature_claim_graph.schema.json",
+  "title": "Literature Claim Graph v1 (candidate)",
+  "description": "Candidate schema for the S1 Literature Claim Graph: extracts paper claims, evidence items, methods, limitations, contradictions, and project relevance from a single source paper or excerpt. Paper claims must never be auto-promoted to accepted project claims.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "graph_id",
+    "status",
+    "created_at_utc",
+    "source_material",
+    "paper_claims",
+    "evidence_items",
+    "methods",
+    "limitations",
+    "contradictions_or_tensions",
+    "project_relevance",
+    "edges",
+    "audit"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "graph_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "candidate"
+      ]
+    },
+    "created_at_utc": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "source_material": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "material_type",
+        "identifier",
+        "title",
+        "summary"
+      ],
+      "properties": {
+        "material_type": {
+          "type": "string",
+          "enum": [
+            "synthetic_paper_excerpt",
+            "user_provided_paper",
+            "user_provided_abstract",
+            "user_provided_notes",
+            "pdf_extracted_text"
+          ]
+        },
+        "identifier": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "paper_claims": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "claim_id",
+          "statement",
+          "claim_kind",
+          "source_locators",
+          "uncertainty",
+          "verification_status"
+        ],
+        "properties": {
+          "claim_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "statement": {
+            "type": "string",
+            "minLength": 1
+          },
+          "claim_kind": {
+            "type": "string",
+            "enum": [
+              "observation",
+              "analysis",
+              "interpretation",
+              "hypothesis",
+              "open_question"
+            ]
+          },
+          "source_locators": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "locator_type",
+                "value"
+              ],
+              "properties": {
+                "locator_type": {
+                  "type": "string",
+                  "enum": [
+                    "section",
+                    "page",
+                    "figure",
+                    "table",
+                    "paragraph",
+                    "line_range"
+                  ]
+                },
+                "value": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          "uncertainty": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "level",
+              "rationale"
+            ],
+            "properties": {
+              "level": {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "medium",
+                  "high",
+                  "unknown"
+                ]
+              },
+              "rationale": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "verification_status": {
+            "type": "string",
+            "enum": [
+              "unverified",
+              "reviewer_confirmed_in_text",
+              "reviewer_inference",
+              "needs_human_review"
+            ]
+          }
+        }
+      }
+    },
+    "evidence_items": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "evidence_id",
+          "description",
+          "evidence_type",
+          "source_locator"
+        ],
+        "properties": {
+          "evidence_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          },
+          "evidence_type": {
+            "type": "string",
+            "enum": [
+              "spectroscopy_measurement",
+              "microscopy_image",
+              "transport_measurement",
+              "sample_treatment_log",
+              "simulated_source_excerpt",
+              "fit_result",
+              "tabulated_value"
+            ]
+          },
+          "source_locator": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "locator_type",
+              "value"
+            ],
+            "properties": {
+              "locator_type": {
+                "type": "string",
+                "enum": [
+                  "section",
+                  "page",
+                  "figure",
+                  "table",
+                  "paragraph",
+                  "line_range"
+                ]
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "methods": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "method_id",
+          "name",
+          "description",
+          "source_locator"
+        ],
+        "properties": {
+          "method_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source_locator": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "locator_type",
+              "value"
+            ],
+            "properties": {
+              "locator_type": {
+                "type": "string",
+                "enum": [
+                  "section",
+                  "page",
+                  "figure",
+                  "table",
+                  "paragraph",
+                  "line_range"
+                ]
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "limitation_id",
+          "statement",
+          "origin",
+          "source_locator"
+        ],
+        "properties": {
+          "limitation_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "statement": {
+            "type": "string",
+            "minLength": 1
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "stated_in_material",
+              "reviewer_inference"
+            ]
+          },
+          "source_locator": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "locator_type",
+              "value"
+            ],
+            "properties": {
+              "locator_type": {
+                "type": "string",
+                "enum": [
+                  "section",
+                  "page",
+                  "figure",
+                  "table",
+                  "paragraph",
+                  "line_range"
+                ]
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "contradictions_or_tensions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tension_id",
+          "description",
+          "involved_claim_ids"
+        ],
+        "properties": {
+          "tension_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          },
+          "involved_claim_ids": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "resolution_status": {
+            "type": "string",
+            "enum": [
+              "unresolved",
+              "partially_addressed",
+              "noted_only"
+            ]
+          }
+        }
+      }
+    },
+    "project_relevance": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "entry_id",
+          "project_question",
+          "relevance_summary",
+          "status",
+          "why_candidate"
+        ],
+        "properties": {
+          "entry_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "project_question": {
+            "type": "string",
+            "minLength": 1
+          },
+          "relevance_summary": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "candidate"
+            ]
+          },
+          "why_candidate": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "edges": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "edge_id",
+          "from",
+          "to",
+          "relationship"
+        ],
+        "properties": {
+          "edge_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "from": {
+            "type": "string",
+            "minLength": 1
+          },
+          "to": {
+            "type": "string",
+            "minLength": 1
+          },
+          "relationship": {
+            "type": "string",
+            "enum": [
+              "supports",
+              "limits",
+              "contradicts",
+              "contextualizes"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "audit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_files_read",
+        "notes"
+      ],
+      "properties": {
+        "source_files_read": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

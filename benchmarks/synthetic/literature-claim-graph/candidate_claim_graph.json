@@ -1,0 +1,210 @@
+{
+  "schema_version": 1,
+  "graph_id": "LCG-CANDIDATE-001",
+  "status": "candidate",
+  "created_at_utc": "2026-06-23T00:00:00Z",
+  "source_material": {
+    "material_type": "synthetic_paper_excerpt",
+    "identifier": "SYNTH-PAPER-001",
+    "title": "Synthetic spectroscopy and transport excerpt for S1 contract testing",
+    "summary": "A fully synthetic excerpt that describes spectroscopy peak shifts and a transport temperature dependence in a model sample, used only as a contract test fixture."
+  },
+  "paper_claims": [
+    {
+      "claim_id": "PC-001",
+      "statement": "The spectroscopy peak position of the main mode shifts by about 1.4 inverse centimeters between the as-prepared and treated samples.",
+      "claim_kind": "observation",
+      "source_locators": [
+        {
+          "locator_type": "section",
+          "value": "Section 2.1 Spectroscopy results"
+        },
+        {
+          "locator_type": "figure",
+          "value": "Figure 1b"
+        }
+      ],
+      "uncertainty": {
+        "level": "low",
+        "rationale": "Shift is reported with a stated standard error and is larger than the reported instrument resolution."
+      },
+      "verification_status": "reviewer_confirmed_in_text"
+    },
+    {
+      "claim_id": "PC-002",
+      "statement": "The longitudinal resistivity follows a non-monotonic temperature dependence with a shallow minimum near an intermediate temperature.",
+      "claim_kind": "analysis",
+      "source_locators": [
+        {
+          "locator_type": "figure",
+          "value": "Figure 2a"
+        },
+        {
+          "locator_type": "paragraph",
+          "value": "Results paragraph following Figure 2"
+        }
+      ],
+      "uncertainty": {
+        "level": "medium",
+        "rationale": "Minimum is shallow and within the spread between two sample batches reported in the excerpt."
+      },
+      "verification_status": "reviewer_confirmed_in_text"
+    },
+    {
+      "claim_id": "PC-003",
+      "statement": "The combined spectroscopy and transport behavior is consistent with a sample-treatment-induced change in the dominant scattering channel rather than a structural phase change.",
+      "claim_kind": "interpretation",
+      "source_locators": [
+        {
+          "locator_type": "section",
+          "value": "Section 3 Discussion"
+        }
+      ],
+      "uncertainty": {
+        "level": "high",
+        "rationale": "The excerpt notes that structural characterization at the relevant length scale is not reported."
+      },
+      "verification_status": "needs_human_review"
+    }
+  ],
+  "evidence_items": [
+    {
+      "evidence_id": "EV-001",
+      "description": "Synthetic spectroscopy line scan showing the peak shift between as-prepared and treated samples.",
+      "evidence_type": "spectroscopy_measurement",
+      "source_locator": {
+        "locator_type": "figure",
+        "value": "Figure 1b"
+      }
+    },
+    {
+      "evidence_id": "EV-002",
+      "description": "Synthetic transport temperature sweep showing the resistivity minimum.",
+      "evidence_type": "transport_measurement",
+      "source_locator": {
+        "locator_type": "figure",
+        "value": "Figure 2a"
+      }
+    },
+    {
+      "evidence_id": "EV-003",
+      "description": "Synthetic sample treatment log describing the controlled exposure step applied between measurements.",
+      "evidence_type": "sample_treatment_log",
+      "source_locator": {
+        "locator_type": "section",
+        "value": "Methods, sample treatment subsection"
+      }
+    }
+  ],
+  "methods": [
+    {
+      "method_id": "MT-001",
+      "name": "Synthetic peak-fit method",
+      "description": "Simulated lineshape fit reported in the excerpt; used to extract peak position and width.",
+      "source_locator": {
+        "locator_type": "section",
+        "value": "Methods, spectroscopy fitting subsection"
+      }
+    },
+    {
+      "method_id": "MT-002",
+      "name": "Synthetic four-probe transport protocol",
+      "description": "Generic four-probe temperature sweep described in the excerpt; uncertainty is reported per temperature point.",
+      "source_locator": {
+        "locator_type": "section",
+        "value": "Methods, transport subsection"
+      }
+    }
+  ],
+  "limitations": [
+    {
+      "limitation_id": "LM-001",
+      "statement": "The excerpt does not report a structural characterization at a length scale that could rule out local structural changes.",
+      "origin": "stated_in_material",
+      "source_locator": {
+        "locator_type": "section",
+        "value": "Discussion limitations paragraph"
+      }
+    },
+    {
+      "limitation_id": "LM-002",
+      "statement": "Reviewer notes that only two sample batches are described, so batch-to-batch generalization remains an open question.",
+      "origin": "reviewer_inference",
+      "source_locator": {
+        "locator_type": "section",
+        "value": "Section 2.2 Transport results"
+      }
+    }
+  ],
+  "contradictions_or_tensions": [
+    {
+      "tension_id": "TS-001",
+      "description": "The interpretation that the change is purely scattering-driven is in tension with the absence of structural characterization, which leaves a structural origin underdetermined.",
+      "involved_claim_ids": [
+        "PC-003"
+      ],
+      "resolution_status": "unresolved"
+    }
+  ],
+  "project_relevance": [
+    {
+      "entry_id": "PR-001",
+      "project_question": "How should sample-treatment-induced spectroscopy shifts be reported in a candidate evidence card for a generic 2D-material project?",
+      "relevance_summary": "The peak-shift observation pattern in the excerpt is a useful candidate template for how to phrase treatment-induced spectroscopy observations without overclaiming a mechanism.",
+      "status": "candidate",
+      "why_candidate": "This relevance is asserted by a synthetic reviewer pass only; it has not been confirmed against a real project question and must not be auto-promoted to an accepted project claim."
+    },
+    {
+      "entry_id": "PR-002",
+      "project_question": "What level of structural characterization should accompany a scattering-channel interpretation in a transport study?",
+      "relevance_summary": "Limitation LM-001 motivates a candidate checklist item requiring at least one independent structural cross-check before promoting a scattering-only interpretation.",
+      "status": "candidate",
+      "why_candidate": "The checklist item is inferred from a single synthetic excerpt and requires further benchmark cases before status changes."
+    }
+  ],
+  "edges": [
+    {
+      "edge_id": "ED-001",
+      "from": "EV-001",
+      "to": "PC-001",
+      "relationship": "supports",
+      "note": "Synthetic spectroscopy figure directly underpins the peak-shift observation."
+    },
+    {
+      "edge_id": "ED-002",
+      "from": "EV-002",
+      "to": "PC-002",
+      "relationship": "supports",
+      "note": "Synthetic transport sweep underpins the non-monotonic temperature dependence."
+    },
+    {
+      "edge_id": "ED-003",
+      "from": "LM-001",
+      "to": "PC-003",
+      "relationship": "limits",
+      "note": "Missing structural characterization weakens the scattering-only interpretation."
+    },
+    {
+      "edge_id": "ED-004",
+      "from": "PC-001",
+      "to": "PC-003",
+      "relationship": "contextualizes",
+      "note": "Peak-shift observation is one of two observations cited to motivate the interpretation."
+    },
+    {
+      "edge_id": "ED-005",
+      "from": "TS-001",
+      "to": "PC-003",
+      "relationship": "contradicts",
+      "note": "Recorded tension that a structural origin is not yet excluded."
+    }
+  ],
+  "audit": {
+    "source_files_read": [
+      "05_Index/Post-Freeze Science Roadmap.md",
+      "schemas/scientific_review.schema.json",
+      "schemas/scientific_context_packet.schema.json"
+    ],
+    "notes": "Fully synthetic excerpt content. No real project data is referenced. Paper claims preserve verification_status separation; no paper claim is marked accepted_project_claim because that value is intentionally absent from the verification_status enum."
+  }
+}

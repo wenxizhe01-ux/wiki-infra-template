@@ -1,0 +1,75 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://physics-research-wiki.local/schemas/supervisor_decision.schema.json",
+  "title": "Supervisor Decision v1",
+  "description": "Read-only Codex/GPT Supervisor decision output. The Supervisor consumes observed Run, Executor Attempt, gate, CI, review, and scope evidence, then records the next permitted actor/action. It never mutates Run lifecycle state, Executor Attempt state, closure state, PR state, or scientific content.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "decision_id",
+    "run_id",
+    "decision_status",
+    "decision",
+    "reason_codes",
+    "rationale",
+    "next_required_actor",
+    "allowed_next_actions",
+    "forbidden_next_actions",
+    "evidence_summary"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "decision_id": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "description": "Deterministic digest over the canonical decision body without this field."
+    },
+    "run_id": {
+      "type": "string"
+    },
+    "decision_status": {
+      "type": "string",
+      "enum": ["decided", "rejected"]
+    },
+    "decision": {
+      "type": "string",
+      "enum": [
+        "continue_same_execution",
+        "require_rework",
+        "stop_execution",
+        "escalate_to_user",
+        "suggest_new_run",
+        "send_to_validator"
+      ]
+    },
+    "reason_codes": {
+      "type": "array",
+      "items": {"type": "string"},
+      "minItems": 1
+    },
+    "rationale": {
+      "type": "string",
+      "minLength": 1
+    },
+    "next_required_actor": {
+      "type": "string",
+      "enum": ["executor", "validator", "user", "governance"]
+    },
+    "allowed_next_actions": {
+      "type": "array",
+      "items": {"type": "string"}
+    },
+    "forbidden_next_actions": {
+      "type": "array",
+      "items": {"type": "string"}
+    },
+    "evidence_summary": {
+      "type": "object",
+      "additionalProperties": true
+    }
+  }
+}

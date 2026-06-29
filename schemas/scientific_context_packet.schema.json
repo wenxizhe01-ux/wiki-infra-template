@@ -1,0 +1,170 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/wenxizhe01-ux/Physics-Research-Wiki/schemas/scientific_context_packet.schema.json",
+  "title": "Scientific Context Packet v1",
+  "description": "Compressed, auditable context passed to scientific task executors before Evidence, Claim, synthesis, or review work. The authoritative validator is tools/wiki_context.py.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "packet_id",
+    "created_at_utc",
+    "project_id",
+    "source_run_id",
+    "target_task",
+    "compression",
+    "sections",
+    "audit"
+  ],
+  "properties": {
+    "schema_version": { "type": "integer", "const": 1 },
+    "packet_id": { "type": "string", "minLength": 1 },
+    "created_at_utc": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "project_id": { "type": "string", "minLength": 1 },
+    "source_run_id": { "type": "string", "minLength": 1 },
+    "target_task": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["task_type", "primary_role", "objective"],
+      "properties": {
+        "task_type": { "type": "string", "minLength": 1 },
+        "primary_role": { "type": "string", "minLength": 1 },
+        "objective": { "type": "string", "minLength": 1 }
+      }
+    },
+    "compression": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["max_tokens", "summary_policy", "omitted_sources_policy"],
+      "properties": {
+        "max_tokens": { "type": "integer", "minimum": 1 },
+        "summary_policy": { "type": "string", "minLength": 1 },
+        "omitted_sources_policy": { "type": "string", "minLength": 1 }
+      }
+    },
+    "sections": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "project_background",
+        "existing_evidence",
+        "existing_claims",
+        "key_literature",
+        "current_question",
+        "forbidden_over_inference_points",
+        "glossary",
+        "task_goal",
+        "validation_requirements"
+      ],
+      "properties": {
+        "project_background": {
+          "type": "object",
+          "required": ["summary"],
+          "properties": {
+            "summary": { "type": "string", "minLength": 1 },
+            "scope_notes": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "existing_evidence": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["evidence_id", "summary"],
+            "properties": {
+              "evidence_id": { "type": "string", "minLength": 1 },
+              "evidence_path": { "type": "string", "minLength": 1 },
+              "summary": { "type": "string", "minLength": 1 },
+              "limitations": {
+                "type": "array",
+                "items": { "type": "string", "minLength": 1 }
+              }
+            }
+          }
+        },
+        "existing_claims": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["claim_id", "status", "writing_safety", "supported_by", "summary"],
+            "properties": {
+              "claim_id": { "type": "string", "minLength": 1 },
+              "claim_path": { "type": "string", "minLength": 1 },
+              "status": { "type": "string", "minLength": 1 },
+              "writing_safety": { "type": "string", "minLength": 1 },
+              "supported_by": {
+                "type": "array",
+                "minItems": 1,
+                "items": { "type": "string", "minLength": 1 }
+              },
+              "summary": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "key_literature": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["source_id", "citation", "locator", "relevance", "limits"],
+            "properties": {
+              "source_id": { "type": "string", "minLength": 1 },
+              "citation": { "type": "string", "minLength": 1 },
+              "locator": { "type": "string", "minLength": 1 },
+              "relevance": { "type": "string", "minLength": 1 },
+              "limits": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "current_question": { "type": "string", "minLength": 1 },
+        "forbidden_over_inference_points": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "glossary": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["term", "definition"],
+            "properties": {
+              "term": { "type": "string", "minLength": 1 },
+              "definition": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "task_goal": { "type": "string", "minLength": 1 },
+        "validation_requirements": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "audit": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["source_files_read", "omissions", "packet_sha256"],
+      "properties": {
+        "source_files_read": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "omissions": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "packet_sha256": {
+          "anyOf": [
+            { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+            { "type": "null" }
+          ]
+        }
+      }
+    }
+  }
+}

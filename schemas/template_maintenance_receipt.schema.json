@@ -1,0 +1,105 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/wenxizhe01-ux/Physics-Research-Wiki/schemas/template_maintenance_receipt.schema.json",
+  "title": "Template Maintenance Receipt v1 (candidate and released forms)",
+  "description": "Schema for the O2-O5 template maintenance/release receipt. Records the prerequisites for exporting the public template, running a one-way auditable sync workflow, and gating a release. Supports two forms: 'candidate' (planning/dry-run; does not itself perform export, sync, tag creation, or release publication) and 'released' (records that the export, one-way sync, sensitive-token scan, independent tests, and tag/release have actually been performed; at least one sync_receipts[] entry with status='released' must accompany template_version='v0.1' or later). Both forms explicitly forbid copying private history or private content and forbid automatic bidirectional sync.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "receipt_id",
+    "status",
+    "created_at_utc",
+    "template_version",
+    "export_profile",
+    "sync_workflow",
+    "release_gate",
+    "private_history_policy",
+    "private_content_policy",
+    "automatic_bidirectional_sync",
+    "template_repo_private_repo_access",
+    "method_asset_promotion",
+    "sync_receipts",
+    "audit"
+  ],
+  "properties": {
+    "schema_version": { "type": "integer", "const": 1 },
+    "receipt_id": { "type": "string", "minLength": 1 },
+    "status": { "type": "string", "enum": ["candidate", "released"] },
+    "created_at_utc": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "description": { "type": "string", "minLength": 1 },
+    "template_version": {
+      "type": "string",
+      "enum": ["v0.1-candidate", "v0.1"]
+    },
+    "export_profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requires_clean_history",
+        "requires_synthetic_examples"
+      ],
+      "properties": {
+        "requires_clean_history": { "type": "boolean", "const": true },
+        "requires_synthetic_examples": { "type": "boolean", "const": true },
+        "notes": { "type": "string" }
+      }
+    },
+    "sync_workflow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["auditable", "rollback_supported", "direction"],
+      "properties": {
+        "auditable": { "type": "boolean", "const": true },
+        "rollback_supported": { "type": "boolean", "const": true },
+        "direction": { "type": "string", "enum": ["private_to_template_one_way"] },
+        "notes": { "type": "string" }
+      }
+    },
+    "release_gate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requires_independent_tests",
+        "requires_sensitive_token_scan"
+      ],
+      "properties": {
+        "requires_independent_tests": { "type": "boolean", "const": true },
+        "requires_sensitive_token_scan": { "type": "boolean", "const": true },
+        "notes": { "type": "string" }
+      }
+    },
+    "private_history_policy": { "type": "string", "enum": ["do_not_copy"] },
+    "private_content_policy": { "type": "string", "enum": ["do_not_export"] },
+    "automatic_bidirectional_sync": { "type": "string", "enum": ["not_allowed"] },
+    "template_repo_private_repo_access": { "type": "string", "enum": ["not_allowed"] },
+    "method_asset_promotion": { "type": "string", "enum": ["accepted_or_reviewed_only"] },
+    "sync_receipts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["receipt_entry_id", "summary", "status"],
+        "properties": {
+          "receipt_entry_id": { "type": "string", "minLength": 1 },
+          "summary": { "type": "string", "minLength": 1 },
+          "status": { "type": "string", "enum": ["candidate", "released"] },
+          "notes": { "type": "string" }
+        }
+      }
+    },
+    "audit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["prepared_by", "reviewer_role"],
+      "properties": {
+        "prepared_by": { "type": "string", "minLength": 1 },
+        "reviewer_role": { "type": "string", "minLength": 1 },
+        "notes": { "type": "string" }
+      }
+    }
+  }
+}

@@ -1,0 +1,150 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/wenxizhe01-ux/Physics-Research-Wiki/schemas/scientific_review.schema.json",
+  "title": "Scientific Review Report v1",
+  "description": "Machine-checkable scientific reviewer report. The authoritative validator is tools/wiki_review.py.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "review_id",
+    "created_at_utc",
+    "reviewer",
+    "rubric_version",
+    "target",
+    "findings",
+    "decision",
+    "audit"
+  ],
+  "properties": {
+    "schema_version": { "type": "integer", "const": 1 },
+    "review_id": { "type": "string", "minLength": 1 },
+    "created_at_utc": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "reviewer": { "type": "string", "minLength": 1 },
+    "rubric_version": { "type": "string", "minLength": 1 },
+    "target": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["artifact_type", "summary"],
+      "properties": {
+        "artifact_type": {
+          "type": "string",
+          "enum": ["evidence", "claim", "explanation", "summary"]
+        },
+        "artifact_path": { "type": "string", "minLength": 1 },
+        "summary": { "type": "string", "minLength": 1 }
+      }
+    },
+    "findings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evidence_support",
+        "alternative_explanations",
+        "category_separation",
+        "over_extrapolation",
+        "suitability"
+      ],
+      "properties": {
+        "evidence_support": {
+          "type": "object",
+          "required": ["status", "rationale", "evidence_refs"],
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": ["supported", "partial", "unsupported", "not_applicable"]
+            },
+            "rationale": { "type": "string", "minLength": 1 },
+            "evidence_refs": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "alternative_explanations": {
+          "type": "object",
+          "required": ["status", "alternatives"],
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": ["addressed", "missing", "not_applicable"]
+            },
+            "alternatives": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "category_separation": {
+          "type": "object",
+          "required": ["status", "observations", "interpretations", "claims"],
+          "properties": {
+            "status": { "type": "string", "enum": ["separated", "mixed"] },
+            "observations": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1 }
+            },
+            "interpretations": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1 }
+            },
+            "claims": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "over_extrapolation": {
+          "type": "object",
+          "required": ["status", "examples"],
+          "properties": {
+            "status": { "type": "string", "enum": ["none", "present"] },
+            "examples": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "suitability": {
+          "type": "object",
+          "required": ["wiki", "paper", "rationale"],
+          "properties": {
+            "wiki": { "type": "string", "enum": ["suitable", "candidate", "reject"] },
+            "paper": { "type": "string", "enum": ["suitable", "candidate", "reject"] },
+            "rationale": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
+    "decision": {
+      "type": "object",
+      "required": ["status", "required_actions"],
+      "properties": {
+        "status": { "type": "string", "enum": ["accept", "revise", "reject"] },
+        "required_actions": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "audit": {
+      "type": "object",
+      "required": ["source_files_read", "review_sha256"],
+      "properties": {
+        "source_files_read": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "review_sha256": {
+          "anyOf": [
+            { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+            { "type": "null" }
+          ]
+        }
+      }
+    }
+  }
+}
